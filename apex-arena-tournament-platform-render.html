@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX ARENA — Esports Tournament Platform</title>
+<style>
+:root{
+  --bg:#0a0a0a; --bg2:#111111; --card:#151515; --card2:#1a1a1a;
+  --orange:#ff5e1a; --red:#ff2b2b; --accent-grad:linear-gradient(90deg,#ff5e1a,#ff2b2b);
+  --line:#2a2a2a; --text:#f5f5f5; --muted:#9a9a9a; --glow:0 0 20px rgba(255,94,26,.35);
+  --radius:2px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Segoe UI',Arial,sans-serif;
+  min-height:100vh; overflow-x:hidden;
+}
+h1,h2,h3,h4{font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+button{font-family:inherit;cursor:pointer;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:#333;}
+.hidden{display:none !important;}
+.container{max-width:1300px;margin:0 auto;padding:0 24px;}
+
+/* ===== BUTTONS ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 28px;border:1px solid var(--line);background:transparent;color:var(--text);
+  font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:13px;
+  border-radius:var(--radius);transition:all .2s ease;white-space:nowrap;
+}
+.btn:hover{border-color:var(--orange);box-shadow:var(--glow);transform:translateY(-1px);}
+.btn-primary{background:var(--accent-grad);border:none;color:#fff;}
+.btn-primary:hover{box-shadow:0 0 25px rgba(255,43,43,.5);}
+.btn-outline{border:1px solid var(--orange);color:var(--orange);}
+.btn-outline:hover{background:var(--orange);color:#000;}
+.btn-block{width:100%;}
+.btn-sm{padding:8px 16px;font-size:11px;}
+.btn-danger{border-color:#ff3b3b;color:#ff3b3b;}
+.btn-danger:hover{background:#ff3b3b;color:#fff;}
+.btn-success{border-color:#2bd97c;color:#2bd97c;}
+.btn-success:hover{background:#2bd97c;color:#000;}
+.btn-ghost{border:none;color:var(--muted);}
+.btn-ghost:hover{color:var(--orange);box-shadow:none;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* ===== HEADER ===== */
+header.site-header{
+  position:sticky;top:0;z-index:500;background:rgba(10,10,10,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.nav-wrap{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1300px;margin:0 auto;}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;letter-spacing:2px;}
+.brand-mark{width:34px;height:34px;background:var(--accent-grad);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);}
+.nav-links{display:flex;gap:34px;align-items:center;}
+.nav-links a{font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);transition:.2s;position:relative;}
+.nav-links a:hover,.nav-links a.active{color:#fff;}
+.nav-links a.active::after{content:'';position:absolute;bottom:-18px;left:0;right:0;height:2px;background:var(--accent-grad);}
+.nav-toggle{display:none;background:none;border:none;color:#fff;font-size:26px;}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;padding:120px 24px 90px;text-align:center;overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 20%,rgba(255,94,26,.15),transparent 45%),
+    radial-gradient(circle at 80% 60%,rgba(255,43,43,.12),transparent 45%),
+    var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;
+}
+.hero-tag{display:inline-block;padding:6px 16px;border:1px solid var(--orange);color:var(--orange);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;border-radius:20px;}
+.hero h1{font-size:clamp(38px,7vw,78px);line-height:1.02;margin-bottom:20px;}
+.hero h1 span{background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p{max-width:600px;margin:0 auto 36px;color:var(--muted);font-size:17px;line-height:1.6;}
+.hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:60px;justify-content:center;margin-top:70px;flex-wrap:wrap;}
+.hero-stat b{display:block;font-size:36px;font-weight:900;background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-stat span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;}
+
+/* ===== SECTIONS ===== */
+.section{padding:80px 24px;}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:16px;}
+.section-head h2{font-size:34px;}
+.section-head h2 span{color:var(--orange);}
+.section-head p{color:var(--muted);margin-top:8px;}
+
+/* ===== EVENT CARDS ===== */
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:26px;}
+.event-card{
+  background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:var(--radius);overflow:hidden;position:relative;transition:.25s ease;cursor:pointer;
+}
+.event-card:hover{border-color:var(--orange);transform:translateY(-4px);box-shadow:0 10px 40px rgba(255,94,26,.15);}
+.event-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent-grad);}
+.event-banner{height:150px;background:linear-gradient(135deg,#1c1c1c,#0d0d0d);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--line);}
+.event-banner img{width:100%;height:100%;object-fit:cover;}
+.event-logo-fallback{font-size:46px;font-weight:900;color:rgba(255,94,26,.35);}
+.status-badge{position:absolute;top:12px;right:12px;padding:5px 12px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:20px;z-index:2;}
+.status-FILLING{background:#2bd97c22;color:#2bd97c;border:1px solid #2bd97c;}
+.status-LIVE{background:#ff2b2b22;color:#ff2b2b;border:1px solid #ff2b2b;animation:pulse 1.5s infinite;}
+.status-FULL{background:#ffb02222;color:#ffb022;border:1px solid #ffb022;}
+.status-COMPLETED{background:#66666622;color:#999;border:1px solid #666;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+.event-body{padding:20px;}
+.event-body h3{font-size:19px;margin-bottom:4px;}
+.event-sub{color:var(--muted);font-size:13px;margin-bottom:16px;}
+.event-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.meta-item{border:1px solid var(--line);padding:8px 10px;border-radius:var(--radius);}
+.meta-item .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.meta-item .val{font-size:14px;font-weight:700;margin-top:2px;}
+.meta-item .val.orange{color:var(--orange);}
+.progress-wrap{margin-bottom:16px;}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;}
+.progress-bar{height:6px;background:#222;border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent-grad);border-radius:10px;transition:width .4s;}
+.event-footer-row{display:flex;justify-content:space-between;align-items:center;}
+.team-format-tag{font-size:11px;border:1px solid var(--line);padding:4px 10px;border-radius:20px;color:var(--muted);text-transform:uppercase;}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);}
+.empty-state h3{color:#fff;margin-bottom:8px;}
+
+/* ===== ABOUT / HOW IT WORKS ===== */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;}
+.step-card{background:var(--card);border:1px solid var(--line);padding:26px;border-radius:var(--radius);position:relative;}
+.step-num{font-size:38px;font-weight:900;color:transparent;-webkit-text-stroke:1px var(--orange);margin-bottom:10px;}
+.step-card h4{font-size:15px;margin-bottom:8px;}
+.step-card p{color:var(--muted);font-size:13px;line-height:1.5;}
+
+/* ===== FOOTER ===== */
+footer{border-top:1px solid var(--line);padding:50px 24px 24px;background:var(--bg2);margin-top:60px;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;max-width:1300px;margin:0 auto 30px;}
+.footer-grid h4{font-size:13px;margin-bottom:16px;color:#fff;}
+.footer-grid p,.footer-grid a{color:var(--muted);font-size:13px;line-height:2;display:block;}
+.footer-grid a:hover{color:var(--orange);}
+.footer-bottom{max-width:1300px;margin:0 auto;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.owner-access-link{color:#444;font-size:11px;letter-spacing:1px;display:flex;align-items:center;gap:6px;transition:.2s;}
+.owner-access-link:hover{color:var(--orange);}
+
+/* ===== MODALS ===== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;z-index:2000;padding:20px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-overlay.active{opacity:1;pointer-events:auto;}
+.modal-box{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  width:100%;max-width:560px;max-height:90vh;overflow-y:auto;position:relative;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);animation:modalIn .25s ease;
+}
+.modal-box.wide{max-width:900px;}
+.modal-box.xwide{max-width:1100px;}
+@keyframes modalIn{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2;}
+.modal-head h3{font-size:17px;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:24px;line-height:1;}
+.modal-close:hover{color:var(--orange);}
+.modal-body{padding:24px;}
+.modal-foot{padding:18px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:12px;position:sticky;bottom:0;background:var(--card);}
+
+/* ===== FORMS ===== */
+.form-group{margin-bottom:18px;}
+.form-group label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px;font-weight:700;}
+.form-group input[type=text],.form-group input[type=number],.form-group input[type=password],
+.form-group input[type=date],.form-group input[type=time],.form-group input[type=email],
+.form-group select,.form-group textarea{
+  width:100%;background:#0d0d0d;border:1px solid var(--line);color:#fff;padding:12px 14px;
+  border-radius:var(--radius);font-size:14px;transition:.2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,94,26,.12);}
+.form-group textarea{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.file-drop{border:1px dashed var(--line);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:.2s;position:relative;}
+.file-drop:hover{border-color:var(--orange);}
+.file-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.file-drop img.preview{max-height:100px;margin:0 auto 8px;border-radius:4px;}
+.file-drop .fd-text{color:var(--muted);font-size:12px;}
+.error-msg{color:#ff4b4b;font-size:12px;margin-top:6px;display:none;}
+.error-msg.show{display:block;}
+.hint-text{color:var(--muted);font-size:11px;margin-top:6px;}
+
+/* Steps indicator */
+.step-indicator{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:24px;}
+.step-dot{width:32px;height:32px;border-radius:50%;background:#1c1c1c;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--muted);}
+.step-dot.active{background:var(--accent-grad);border:none;color:#fff;}
+.step-dot.done{background:#2bd97c;border:none;color:#000;}
+.step-line{width:40px;height:2px;background:var(--line);}
+
+/* ===== EVENT DETAIL PAGE ===== */
+.event-hero-banner{height:280px;position:relative;background:linear-gradient(135deg,#1c1c1c,#0d0d0d);display:flex;align-items:flex-end;border-bottom:1px solid var(--line);overflow:hidden;}
+.event-hero-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;}
+.event-hero-content{position:relative;z-index:2;padding:36px 24px;max-width:1300px;margin:0 auto;width:100%;}
+.event-hero-content h1{font-size:clamp(28px,5vw,46px);margin-bottom:8px;}
+.event-detail-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:26px 0;}
+.detail-meta-item{background:var(--card);border:1px solid var(--line);padding:14px;border-radius:var(--radius);}
+.detail-meta-item .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.detail-meta-item .val{font-size:18px;font-weight:800;}
+.detail-meta-item .val.orange{color:var(--orange);}
+.action-btn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:30px;}
+.action-btn-grid .btn{padding:18px 10px;flex-direction:column;font-size:13px;gap:6px;}
+.action-btn-grid .btn .icon{font-size:22px;}
+@media(max-width:900px){.action-btn-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:560px){.action-btn-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* Team grid */
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;}
+.team-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:.2s;}
+.team-card:hover{border-color:var(--orange);transform:translateY(-2px);}
+.team-logo-circle{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#222,#111);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-weight:800;font-size:22px;color:var(--orange);overflow:hidden;}
+.team-logo-circle img{width:100%;height:100%;object-fit:cover;}
+.team-card h4{font-size:15px;margin-bottom:4px;}
+.team-card .tc-meta{font-size:12px;color:var(--muted);}
+
+.member-list{display:flex;flex-direction:column;gap:10px;}
+.member-row{display:flex;align-items:center;gap:14px;background:#0f0f0f;border:1px solid var(--line);padding:12px 14px;border-radius:var(--radius);}
+.member-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#222;border:1px solid var(--line);flex-shrink:0;}
+.member-info{flex:1;}
+.member-info b{font-size:14px;display:block;}
+.member-info span{font-size:11px;color:var(--muted);}
+.member-stats{display:flex;gap:16px;text-align:center;}
+.member-stats div span{display:block;font-size:16px;font-weight:800;color:var(--orange);}
+.member-stats div small{font-size:9px;color:var(--muted);text-transform:uppercase;}
+
+/* Leaderboard table */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);}
+table{width:100%;border-collapse:collapse;min-width:640px;}
+thead th{background:#161616;padding:14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--line);}
+tbody td{padding:12px 14px;border-bottom:1px solid #1c1c1c;font-size:14px;}
+tbody tr:hover{background:#141414;}
+tbody tr:last-child td{border-bottom:none;}
+.rank-badge{font-weight:900;font-size:16px;}
+.rank-1{color:#ffd700;}
+.rank-2{color:#c0c0c0;}
+.rank-3{color:#cd7f32;}
+.player-cell{display:flex;align-items:center;gap:10px;}
+.player-cell img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#222;}
+
+.filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.filter-chip{padding:8px 16px;border:1px solid var(--line);border-radius:20px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);cursor:pointer;transition:.2s;}
+.filter-chip.active{background:var(--accent-grad);color:#fff;border-color:transparent;}
+
+/* Rules accordion */
+.accordion-item{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;}
+.accordion-head{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:var(--card);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px;}
+.accordion-head:hover{color:var(--orange);}
+.accordion-arrow{transition:.25s;}
+.accordion-item.open .accordion-arrow{transform:rotate(180deg);}
+.accordion-panel{max-height:0;overflow:hidden;transition:max-height .3s ease;background:#0f0f0f;}
+.accordion-item.open .accordion-panel{max-height:600px;}
+.accordion-panel-inner{padding:18px 20px;color:var(--muted);font-size:14px;line-height:1.7;white-space:pre-line;}
+
+/* Contact buttons */
+.contact-grid{display:grid;grid-template-columns:1fr;gap:14px;max-width:420px;margin:0 auto;}
+.contact-btn{display:flex;align-items:center;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius);transition:.2s;}
+.contact-btn:hover{transform:translateY(-2px);}
+.contact-btn.whatsapp{border-color:#25D366;}
+.contact-btn.whatsapp:hover{background:#25D36622;box-shadow:0 0 20px #25D36633;}
+.contact-btn.instagram{border-color:#e1306c;}
+.contact-btn.instagram:hover{background:#e1306c22;box-shadow:0 0 20px #e1306c33;}
+.contact-btn.telegram{border-color:#229ED9;}
+.contact-btn.telegram:hover{background:#229ED922;box-shadow:0 0 20px #229ED933;}
+.contact-icon{font-size:24px;}
+.contact-btn b{display:block;font-size:14px;}
+.contact-btn span{font-size:12px;color:var(--muted);}
+
+/* Payment screen */
+.qr-box{width:200px;height:200px;margin:0 auto 16px;background:#fff;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.qr-box img{width:100%;height:100%;object-fit:contain;}
+.payment-summary{background:#0f0f0f;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:20px;}
+.payment-summary .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1c1c1c;font-size:13px;}
+.payment-summary .row:last-child{border-bottom:none;}
+.payment-summary .row b{color:var(--orange);}
+.status-pill{display:inline-block;padding:6px 16px;border-radius:20px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;}
+.status-pill.pending{background:#ffb02222;color:#ffb022;border:1px solid #ffb022;}
+.status-pill.approved{background:#2bd97c22;color:#2bd97c;border:1px solid #2bd97c;}
+.status-pill.rejected{background:#ff3b3b22;color:#ff3b3b;border:1px solid #ff3b3b;}
+
+/* Toast */
+.toast-wrap{position:fixed;top:20px;right:20px;z-index:5000;display:flex;flex-direction:column;gap:10px;}
+.toast{background:var(--card);border:1px solid var(--orange);border-left:4px solid var(--orange);padding:14px 18px;border-radius:var(--radius);min-width:260px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:toastIn .25s ease;font-size:13px;}
+.toast.success{border-color:#2bd97c;border-left-color:#2bd97c;}
+.toast.error{border-color:#ff3b3b;border-left-color:#ff3b3b;}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ===== ADMIN LOGIN ===== */
+.admin-login-screen{
+  position:fixed;inset:0;background:var(--bg);z-index:3000;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,rgba(255,94,26,.12),transparent 60%),var(--bg);
+}
+.login-card{width:100%;max-width:380px;padding:40px;border:1px solid var(--line);background:var(--card);border-radius:var(--radius);text-align:center;position:relative;}
+.login-card .lock-icon{font-size:40px;margin-bottom:16px;}
+.login-card h2{font-size:20px;margin-bottom:6px;}
+.login-card p{color:var(--muted);font-size:13px;margin-bottom:26px;}
+
+/* ===== ADMIN DASHBOARD ===== */
+.admin-shell{display:none;position:fixed;inset:0;background:var(--bg);z-index:1500;}
+.admin-shell.active{display:flex;}
+.admin-sidebar{width:250px;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;transition:.25s;}
+.admin-sidebar .brand{padding:22px 20px;border-bottom:1px solid var(--line);font-size:18px;}
+.admin-nav{flex:1;overflow-y:auto;padding:14px 10px;}
+.admin-nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--radius);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;margin-bottom:4px;transition:.15s;}
+.admin-nav-item:hover{background:#1c1c1c;color:#fff;}
+.admin-nav-item.active{background:linear-gradient(90deg,rgba(255,94,26,.18),transparent);color:#fff;border-left:3px solid var(--orange);}
+.admin-nav-item .ic{font-size:16px;width:20px;text-align:center;}
+.admin-sidebar-foot{padding:14px;border-top:1px solid var(--line);}
+.admin-main{flex:1;overflow-y:auto;padding:30px;}
+.admin-topbar{display:none;}
+.mobile-admin-toggle{display:none;}
+
+.admin-page{display:none;}
+.admin-page.active{display:block;animation:fadeIn .2s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.admin-page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;flex-wrap:wrap;gap:12px;}
+.admin-page-head h2{font-size:24px;}
+.admin-page-head p{color:var(--muted);font-size:13px;margin-top:4px;}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:34px;}
+.stat-card{background:var(--card);border:1px solid var(--line);padding:20px;border-radius:var(--radius);position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--accent-grad);}
+.stat-card .stat-val{font-size:30px;font-weight:900;}
+.stat-card .stat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:6px;}
+
+.admin-grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;}
+@media(max-width:900px){.admin-grid-2{grid-template-columns:1fr;}}
+.admin-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+.admin-panel h3{font-size:14px;margin-bottom:16px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+.list-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #1c1c1c;font-size:13px;}
+.list-row:last-child{border-bottom:none;}
+.list-row .sub{color:var(--muted);font-size:11px;}
+
+.admin-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;}
+.admin-item-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;position:relative;}
+.admin-item-card .aic-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.admin-item-card h4{font-size:15px;}
+.admin-item-card .aic-sub{color:var(--muted);font-size:12px;margin-bottom:12px;}
+.aic-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:4px 0;}
+.aic-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+
+.pending-row{display:flex;align-items:center;gap:14px;background:#0f0f0f;border:1px solid var(--line);padding:14px;border-radius:var(--radius);margin-bottom:12px;flex-wrap:wrap;}
+.pending-row img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#222;}
+.pending-info{flex:1;min-width:180px;}
+.pending-info b{font-size:14px;}
+.pending-info .sub{color:var(--muted);font-size:11px;display:block;margin-top:2px;}
+.pending-actions{display:flex;gap:8px;}
+
+.search-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.search-bar input,.search-bar select{background:#0d0d0d;border:1px solid var(--line);color:#fff;padding:10px 14px;border-radius:var(--radius);font-size:13px;}
+.search-bar input{flex:1;min-width:200px;}
+
+.results-input{width:70px;background:#0d0d0d;border:1px solid var(--line);color:#fff;padding:6px 8px;border-radius:var(--radius);font-size:13px;text-align:center;}
+
+/* Winner popup */
+.winner-popup{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:4000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.winner-box{max-width:520px;width:100%;background:linear-gradient(180deg,#1a1206,#0a0a0a);border:1px solid var(--orange);border-radius:var(--radius);padding:40px 30px;text-align:center;position:relative;box-shadow:0 0 60px rgba(255,94,26,.4);animation:winnerIn .4s ease;}
+@keyframes winnerIn{from{transform:scale(.8);opacity:0;}to{transform:scale(1);opacity:1;}}
+.winner-box .trophy{font-size:60px;margin-bottom:10px;animation:bounce 1.2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.winner-box h2{font-size:14px;letter-spacing:3px;color:var(--orange);margin-bottom:16px;}
+.winner-team-logo{width:90px;height:90px;border-radius:50%;margin:0 auto 14px;overflow:hidden;border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;background:#111;font-size:32px;font-weight:900;}
+.winner-team-logo img{width:100%;height:100%;object-fit:cover;}
+.winner-box h1{font-size:30px;margin-bottom:20px;}
+.winner-stats-row{display:flex;justify-content:center;gap:30px;margin:20px 0;}
+.winner-stats-row div span{display:block;font-size:22px;font-weight:900;color:var(--orange);}
+.winner-stats-row div small{font-size:10px;color:var(--muted);text-transform:uppercase;}
+.confetti{position:absolute;width:8px;height:8px;top:-10px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(500px) rotate(360deg);opacity:0;}}
+
+/* Utility */
+.text-center{text-align:center;}
+.mt-10{margin-top:10px;}
+.mt-20{margin-top:20px;}
+.flex-between{display:flex;justify-content:space-between;align-items:center;}
+.badge-inline{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;}
+
+@media(max-width:768px){
+  .nav-links{position:fixed;top:65px;left:0;right:0;bottom:0;background:#0a0a0aee;backdrop-filter:blur(10px);flex-direction:column;padding:30px;gap:24px;transform:translateX(100%);transition:.3s;z-index:400;}
+  .nav-links.open{transform:translateX(0);}
+  .nav-toggle{display:block;}
+  .form-row{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .action-btn-grid{grid-template-columns:repeat(2,1fr);}
+  .admin-sidebar{position:fixed;left:-260px;top:0;bottom:0;z-index:1600;height:100%;}
+  .admin-sidebar.open{left:0;}
+  .admin-topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--bg2);}
+  .mobile-admin-toggle{display:block;background:none;border:1px solid var(--line);color:#fff;font-size:18px;padding:6px 10px;border-radius:4px;}
+  .admin-main{padding:18px;}
+  .table-wrap table{min-width:600px;}
+}
+</style>
+</head>
+<body>
+<div id="realtimeStatus" style="position:fixed;right:12px;bottom:12px;z-index:9999;padding:7px 10px;border:1px solid #2a2a2a;background:#111;color:#9a9a9a;font:11px/1.2 Arial,sans-serif;border-radius:999px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 18px rgba(0,0,0,.35);opacity:.9"><span id="realtimeDot" style="width:7px;height:7px;border-radius:50%;background:#777;display:inline-block"></span><span id="realtimeStatusText">Local mode</span></div>
+
+
+<!-- ============ TOASTS ============ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============ PUBLIC SITE ============ -->
+<div id="publicSite">
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <div class="brand"><div class="brand-mark"></div><span id="siteBrandName">APEX ARENA</span></div>
+    <nav class="nav-links" id="navLinks">
+      <a href="#" data-page="home" class="nav-link active">Home</a>
+      <a href="#" data-page="events" class="nav-link">Events</a>
+      <a href="#" data-page="about" class="nav-link">About</a>
+      <a href="#" data-page="contactPage" class="nav-link">Contact</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle">☰</button>
+  </div>
+</header>
+
+<!-- HOME PAGE -->
+<div class="page" id="page-home">
+  <section class="hero">
+    <div class="container">
+      <span class="hero-tag">⚡ Season 1 · Registrations Open</span>
+      <h1>COMPETE. CONQUER. <span>BECOME LEGEND.</span></h1>
+      <p>The ultimate esports tournament platform. Join elite battles, form your squad, and fight for the champion's throne.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="goToPage('events')">Explore Events</button>
+        <button class="btn btn-outline" onclick="goToPage('about')">How It Works</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b id="statTotalEvents">0</b><span>Active Events</span></div>
+        <div class="hero-stat"><b id="statTotalPlayers">0</b><span>Registered Players</span></div>
+        <div class="hero-stat"><b id="statTotalTeams">0</b><span>Teams Competing</span></div>
+        <div class="hero-stat"><b id="statPrizePool">₹0</b><span>Total Prize Pool</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><h2>FEATURED <span>EVENTS</span></h2><p>Live tournaments happening right now</p></div>
+        <button class="btn btn-outline" onclick="goToPage('events')">View All →</button>
+      </div>
+      <div class="events-grid" id="homeEventsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- EVENTS LIST PAGE -->
+<div class="page hidden" id="page-events">
+  <section class="section" style="padding-top:50px;">
+    <div class="container">
+      <div class="section-head">
+        <div><h2>ALL <span>TOURNAMENTS</span></h2><p>Browse and join every active tournament</p></div>
+      </div>
+      <div class="filter-bar" id="eventsFilterBar">
+        <div class="filter-chip active" data-status="ALL" onclick="filterEvents('ALL')">All</div>
+        <div class="filter-chip" data-status="FILLING" onclick="filterEvents('FILLING')">Filling</div>
+        <div class="filter-chip" data-status="LIVE" onclick="filterEvents('LIVE')">Live</div>
+        <div class="filter-chip" data-status="FULL" onclick="filterEvents('FULL')">Full</div>
+        <div class="filter-chip" data-status="COMPLETED" onclick="filterEvents('COMPLETED')">Completed</div>
+      </div>
+      <div class="events-grid" id="allEventsGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page hidden" id="page-about">
+  <section class="section" style="padding-top:60px;">
+    <div class="container">
+      <div class="section-head"><div><h2>HOW IT <span>WORKS</span></h2><p>From registration to championship — here's the journey</p></div></div>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num">01</div><h4>Browse Events</h4><p>Explore live tournaments across your favorite games with full details on prize pools and formats.</p></div>
+        <div class="step-card"><div class="step-num">02</div><h4>Register Your Squad</h4><p>Fill in your player details, choose your team, and lock in your slot before it fills up.</p></div>
+        <div class="step-card"><div class="step-num">03</div><h4>Complete Payment</h4><p>Pay the entry fee via QR/UPI and submit for organizer approval.</p></div>
+        <div class="step-card"><div class="step-num">04</div><h4>Get Approved</h4><p>Once approved, you're officially added to your team roster — ready to compete.</p></div>
+        <div class="step-card"><div class="step-num">05</div><h4>Battle It Out</h4><p>Compete in matches, track live standings, and climb the leaderboard.</p></div>
+        <div class="step-card"><div class="step-num">06</div><h4>Claim Victory</h4><p>Top teams get announced as champions with prize distribution.</p></div>
+      </div>
+      <div class="section-head" style="margin-top:60px;"><div><h2>ABOUT <span id="aboutBrandName">APEX ARENA</span></h2></div></div>
+      <p style="color:var(--muted);max-width:700px;line-height:1.8;">We are a premier esports event management platform built for competitive gamers. Our mission is to deliver seamless, transparent tournaments with fair play, instant approvals, and real prize money for real champions.</p>
+    </div>
+  </section>
+</div>
+
+<!-- CONTACT PAGE (general) -->
+<div class="page hidden" id="page-contactPage">
+  <section class="section" style="padding-top:60px;">
+    <div class="container">
+      <div class="section-head"><div><h2>GET IN <span>TOUCH</span></h2><p>Reach out to the organizer team</p></div></div>
+      <div class="contact-grid" id="generalContactGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- EVENT DETAIL PAGE -->
+<div class="page hidden" id="page-eventDetail">
+  <div class="event-hero-banner" id="edBanner">
+    <div class="event-hero-content">
+      <span class="status-badge" id="edStatusBadge" style="position:static;display:inline-block;margin-bottom:12px;"></span>
+      <h1 id="edName">Event Name</h1>
+      <p id="edSubtitle" style="color:var(--muted);"></p>
+    </div>
+  </div>
+  <div class="container" style="padding-top:30px;padding-bottom:60px;">
+    <button class="btn btn-ghost btn-sm" onclick="goToPage('events')">← Back to Events</button>
+    <div class="event-detail-meta">
+      <div class="detail-meta-item"><div class="lbl">Date</div><div class="val" id="edDate">-</div></div>
+      <div class="detail-meta-item"><div class="lbl">Time</div><div class="val" id="edTime">-</div></div>
+      <div class="detail-meta-item"><div class="lbl">Entry Fee</div><div class="val orange" id="edFee">-</div></div>
+      <div class="detail-meta-item"><div class="lbl">Prize Pool</div><div class="val orange" id="edPrize">-</div></div>
+      <div class="detail-meta-item"><div class="lbl">Format</div><div class="val" id="edFormat">-</div></div>
+      <div class="detail-meta-item"><div class="lbl">Slots</div><div class="val" id="edSlots">-</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Registration Progress</span><span id="edProgressText">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="edProgressFill" style="width:0%"></div></div>
+    </div>
+    <div class="action-btn-grid">
+      <button class="btn btn-outline" onclick="openTeamsModal()"><span class="icon">👥</span>TEAMS</button>
+      <button class="btn btn-outline" onclick="openResultsModal()"><span class="icon">🏆</span>RESULTS</button>
+      <button class="btn btn-outline" onclick="openRulesModal()"><span class="icon">📋</span>RULES</button>
+      <button class="btn btn-outline" onclick="openEventContactModal()"><span class="icon">💬</span>CONTACT</button>
+      <button class="btn btn-primary" onclick="startRegistration()"><span class="icon">✍️</span>REGISTER NOW</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="brand" style="margin-bottom:14px;"><div class="brand-mark"></div><span id="footerBrandName">APEX ARENA</span></div>
+      <p id="footerText" style="max-width:280px;">The premier esports tournament management platform for competitive gamers worldwide.</p>
+    </div>
+    <div><h4>Navigate</h4>
+      <a href="#" onclick="goToPage('home');return false;">Home</a>
+      <a href="#" onclick="goToPage('events');return false;">Events</a>
+      <a href="#" onclick="goToPage('about');return false;">About</a>
+    </div>
+    <div><h4>Support</h4>
+      <a href="#" onclick="goToPage('contactPage');return false;">Contact Us</a>
+      <a href="#" onclick="openGeneralRulesInfo();return false;">Rules & FAQ</a>
+    </div>
+    <div><h4>Legal</h4>
+      <p>© 2026 All Rights Reserved</p>
+      <p>Fair Play Enforced</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span style="color:#444;font-size:12px;">Built for competitive gaming.</span>
+    <a href="#" class="owner-access-link" id="ownerAccessLink" onclick="openAdminLogin();return false;">🔒 Owner Access</a>
+  </div>
+</footer>
+
+</div><!-- /publicSite -->
+
+<!-- ============ MODALS ============ -->
+
+<!-- Teams Modal -->
+<div class="modal-overlay" id="modalTeams">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>👥 TEAMS</h3><button class="modal-close" onclick="closeModal('modalTeams')">&times;</button></div>
+    <div class="modal-body"><div class="teams-grid" id="teamsModalGrid"></div></div>
+  </div>
+</div>
+
+<!-- Team Members Modal -->
+<div class="modal-overlay" id="modalTeamMembers">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="teamMembersTitle">Team Roster</h3><button class="modal-close" onclick="closeModal('modalTeamMembers')">&times;</button></div>
+    <div class="modal-body"><div class="member-list" id="teamMembersList"></div></div>
+  </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal-overlay" id="modalResults">
+  <div class="modal-box xwide">
+    <div class="modal-head"><h3>🏆 LEADERBOARD</h3><button class="modal-close" onclick="closeModal('modalResults')">&times;</button></div>
+    <div class="modal-body">
+      <div class="filter-bar">
+        <div class="filter-chip active" data-rf="ALL" onclick="filterResults('ALL')">All Players</div>
+        <div class="filter-chip" data-rf="TEAM" onclick="filterResults('TEAM')">By Team</div>
+        <div class="filter-chip" data-rf="KILLS" onclick="filterResults('KILLS')">Top Kills</div>
+        <div class="filter-chip" data-rf="SCORE" onclick="filterResults('SCORE')">Top Score</div>
+      </div>
+      <div id="resultsTeamSelectWrap" class="hidden form-group">
+        <select id="resultsTeamSelect" onchange="renderLeaderboard()"></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Player</th><th>Player ID</th><th>UID</th><th>Team</th><th>Kills</th><th>Score</th></tr></thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Modal -->
+<div class="modal-overlay" id="modalRules">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>📋 RULES & INFORMATION</h3><button class="modal-close" onclick="closeModal('modalRules')">&times;</button></div>
+    <div class="modal-body" id="rulesModalBody"></div>
+  </div>
+</div>
+
+<!-- Event Contact Modal -->
+<div class="modal-overlay" id="modalEventContact">
+  <div class="modal-box">
+    <div class="modal-head"><h3>💬 CONTACT ORGANIZER</h3><button class="modal-close" onclick="closeModal('modalEventContact')">&times;</button></div>
+    <div class="modal-body"><div class="contact-grid" id="eventContactGrid"></div></div>
+  </div>
+</div>
+
+<!-- Registration Modal (multi-step) -->
+<div class="modal-overlay" id="modalRegister">
+  <div class="modal-box">
+    <div class="modal-head"><h3>TOURNAMENT REGISTRATION</h3><button class="modal-close" onclick="closeModal('modalRegister')">&times;</button></div>
+    <div class="modal-body">
+      <div class="step-indicator">
+        <div class="step-dot active" id="regDot1">1</div><div class="step-line"></div>
+        <div class="step-dot" id="regDot2">2</div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="regStep1">
+        <h4 style="margin-bottom:16px;color:var(--orange);font-size:13px;letter-spacing:1px;">PLAYER DETAILS</h4>
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="regName" placeholder="Enter your full name">
+          <div class="error-msg" id="errRegName">Name is required (min 3 characters)</div>
+        </div>
+        <div class="form-group">
+          <label>Game UID *</label>
+          <input type="text" id="regUID" placeholder="Enter your in-game UID">
+          <div class="error-msg" id="errRegUID">Valid UID required / already registered for this event</div>
+        </div>
+        <div class="form-group">
+          <label>Profile Photo *</label>
+          <div class="file-drop" id="regPhotoDrop">
+            <input type="file" id="regPhoto" accept="image/*" onchange="handlePhotoUpload(event)">
+            <img class="preview hidden" id="regPhotoPreview">
+            <div class="fd-text" id="regPhotoText">Click or drag to upload photo</div>
+          </div>
+          <div class="error-msg" id="errRegPhoto">Profile photo is required</div>
+        </div>
+        <div class="form-group">
+          <label>Select Team *</label>
+          <select id="regTeam"></select>
+          <div class="error-msg" id="errRegTeam">Please select a team</div>
+        </div>
+        <div class="form-group">
+          <label>Player ID</label>
+          <input type="text" id="regPlayerId" disabled placeholder="Auto-generated on submit">
+          <div class="hint-text">This ID will be generated automatically and is permanent.</div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="regStep2" class="hidden">
+        <h4 style="margin-bottom:16px;color:var(--orange);font-size:13px;letter-spacing:1px;">PAYMENT</h4>
+        <div class="qr-box" id="payQrBox"><span style="color:#999;font-size:12px;">No QR Uploaded</span></div>
+        <div class="payment-summary">
+          <div class="row"><span>UPI ID</span><b id="payUpiId">-</b></div>
+          <div class="row"><span>Amount</span><b id="payAmount">-</b></div>
+          <div class="row"><span>Player Name</span><b id="payPlayerName">-</b></div>
+          <div class="row"><span>Player ID</span><b id="payPlayerId">-</b></div>
+          <div class="row"><span>Team</span><b id="payTeamName">-</b></div>
+        </div>
+        <p style="color:var(--muted);font-size:12px;margin-bottom:20px;white-space:pre-line;" id="payInstructions"></p>
+        <div id="payStatusArea"></div>
+      </div>
+    </div>
+    <div class="modal-foot" id="regFooter">
+      <button class="btn btn-ghost" onclick="closeModal('modalRegister')">Cancel</button>
+      <button class="btn btn-primary" onclick="regStep1Continue()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Winner popup rendered dynamically -->
+<div id="winnerPopupContainer"></div>
+
+<!-- ============ ADMIN LOGIN ============ -->
+<div class="admin-login-screen hidden" id="adminLoginScreen">
+  <div class="login-card">
+    <button class="modal-close" style="position:absolute;top:14px;right:16px;" onclick="closeAdminLogin()">&times;</button>
+    <div class="lock-icon">🔒</div>
+    <h2>OWNER ACCESS</h2>
+    <p>Enter the admin password to continue</p>
+    <div class="form-group" style="text-align:left;">
+      <input type="password" id="adminPasswordInput" placeholder="Password" onkeydown="if(event.key==='Enter')attemptAdminLogin()">
+      <div class="error-msg" id="errAdminPass">Incorrect password. Try again.</div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="attemptAdminLogin()">Login</button>
+  </div>
+</div>
+
+<!-- ============ ADMIN DASHBOARD SHELL ============ -->
+<div class="admin-shell" id="adminShell">
+  <div class="admin-sidebar" id="adminSidebar">
+    <div class="brand"><div class="brand-mark"></div>ADMIN PANEL</div>
+    <div class="admin-nav" id="adminNav">
+      <div class="admin-nav-item active" data-apage="dash"><span class="ic">📊</span>Dashboard</div>
+      <div class="admin-nav-item" data-apage="events"><span class="ic">🎮</span>Events</div>
+      <div class="admin-nav-item" data-apage="teams"><span class="ic">👥</span>Teams</div>
+      <div class="admin-nav-item" data-apage="payments"><span class="ic">💳</span>Pending Payments</div>
+      <div class="admin-nav-item" data-apage="players"><span class="ic">🧑‍🤝‍🧑</span>Players</div>
+      <div class="admin-nav-item" data-apage="results"><span class="ic">🏆</span>Results</div>
+      <div class="admin-nav-item" data-apage="winner"><span class="ic">👑</span>Winner</div>
+      <div class="admin-nav-item" data-apage="contacts"><span class="ic">💬</span>Contacts</div>
+      <div class="admin-nav-item" data-apage="settings"><span class="ic">⚙️</span>Settings</div>
+      <div class="admin-nav-item" data-apage="preview"><span class="ic">🌐</span>Preview Website</div>
+    </div>
+    <div class="admin-sidebar-foot">
+      <button class="btn btn-outline btn-block btn-sm" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+    <div class="admin-topbar">
+      <button class="mobile-admin-toggle" onclick="toggleAdminSidebar()">☰</button>
+      <div class="brand" style="font-size:15px;"><div class="brand-mark" style="width:22px;height:22px;"></div>ADMIN</div>
+      <button class="btn btn-ghost btn-sm" onclick="adminLogout()">Exit</button>
+    </div>
+    <div class="admin-main" id="adminMain">
+
+      <!-- DASHBOARD -->
+      <div class="admin-page active" id="apage-dash">
+        <div class="admin-page-head"><div><h2>Dashboard</h2><p>Overview of your tournament platform</p></div></div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-val" id="dStatEvents">0</div><div class="stat-lbl">Total Events</div></div>
+          <div class="stat-card"><div class="stat-val" id="dStatTeams">0</div><div class="stat-lbl">Total Teams</div></div>
+          <div class="stat-card"><div class="stat-val" id="dStatPlayers">0</div><div class="stat-lbl">Total Players</div></div>
+          <div class="stat-card"><div class="stat-val" id="dStatPending">0</div><div class="stat-lbl">Pending Payments</div></div>
+          <div class="stat-card"><div class="stat-val" id="dStatApproved">0</div><div class="stat-lbl">Approved Players</div></div>
+          <div class="stat-card"><div class="stat-val" id="dStatSlots">0</div><div class="stat-lbl">Available Slots</div></div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="admin-panel">
+            <h3>Recent Registrations</h3>
+            <div id="dRecentRegs"></div>
+          </div>
+          <div class="admin-panel">
+            <h3>Recent Payments</h3>
+            <div id="dRecentPayments"></div>
+          </div>
+        </div>
+        <div class="admin-grid-2 mt-20">
+          <div class="admin-panel">
+            <h3>Latest Approved Players</h3>
+            <div id="dApprovedPlayers"></div>
+          </div>
+          <div class="admin-panel">
+            <h3>Event Statistics</h3>
+            <div id="dEventStats"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENTS -->
+      <div class="admin-page" id="apage-events">
+        <div class="admin-page-head">
+          <div><h2>Events</h2><p>Create and manage tournaments</p></div>
+          <button class="btn btn-primary" onclick="openEventForm()">+ Create Event</button>
+        </div>
+        <div class="admin-card-grid" id="adminEventsGrid"></div>
+      </div>
+
+      <!-- TEAMS -->
+      <div class="admin-page" id="apage-teams">
+        <div class="admin-page-head">
+          <div><h2>Teams</h2><p>Manage teams across all events</p></div>
+          <button class="btn btn-primary" onclick="openTeamForm()">+ Create Team</button>
+        </div>
+        <div class="search-bar">
+          <select id="teamEventFilter" onchange="renderAdminTeams()"><option value="ALL">All Events</option></select>
+        </div>
+        <div class="admin-card-grid" id="adminTeamsGrid"></div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="admin-page" id="apage-payments">
+        <div class="admin-page-head"><div><h2>Pending Payments</h2><p>Approve or reject player payments</p></div></div>
+        <div id="adminPendingList"></div>
+      </div>
+
+      <!-- PLAYERS -->
+      <div class="admin-page" id="apage-players">
+        <div class="admin-page-head"><div><h2>Players</h2><p>All registered players</p></div></div>
+        <div class="search-bar">
+          <input type="text" id="playerSearch" placeholder="Search by name, UID, Player ID..." oninput="renderAdminPlayers()">
+          <select id="playerEventFilter" onchange="renderAdminPlayers()"><option value="ALL">All Events</option></select>
+          <select id="playerStatusFilter" onchange="renderAdminPlayers()">
+            <option value="ALL">All Status</option>
+            <option value="APPROVED">Approved</option>
+            <option value="PENDING">Pending</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Photo</th><th>Player ID</th><th>Name</th><th>UID</th><th>Team</th><th>Event</th><th>Status</th><th>Joined</th></tr></thead>
+            <tbody id="adminPlayersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="admin-page" id="apage-results">
+        <div class="admin-page-head"><div><h2>Results Management</h2><p>Enter kills & scores for approved players</p></div></div>
+        <div class="form-group" style="max-width:400px;">
+          <label>Select Event</label>
+          <select id="resultsEventSelect" onchange="renderResultsAdmin()"></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Player</th><th>Player ID</th><th>Team</th><th>Kills</th><th>Score</th></tr></thead>
+            <tbody id="resultsAdminBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px;">
+          <button class="btn btn-primary" onclick="saveResults()">Save Results</button>
+          <button class="btn btn-danger" onclick="resetResults()">Reset Results</button>
+        </div>
+      </div>
+
+      <!-- WINNER -->
+      <div class="admin-page" id="apage-winner">
+        <div class="admin-page-head"><div><h2>Winner Announcement</h2><p>Announce the champion team</p></div></div>
+        <div class="admin-panel" style="max-width:500px;">
+          <div class="form-group">
+            <label>Select Event</label>
+            <select id="winnerEventSelect" onchange="loadWinnerTeams()"></select>
+          </div>
+          <div class="form-group">
+            <label>Select Winning Team</label>
+            <select id="winnerTeamSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>Prize Amount</label>
+            <input type="text" id="winnerPrizeInput" placeholder="e.g. ₹10,000">
+          </div>
+          <button class="btn btn-primary btn-block" onclick="announceWinner()">🏆 Announce Winner</button>
+        </div>
+        <div class="admin-panel mt-20" style="max-width:500px;" id="currentWinnerPanel"></div>
+      </div>
+
+      <!-- CONTACTS -->
+      <div class="admin-page" id="apage-contacts">
+        <div class="admin-page-head"><div><h2>Contact Settings</h2><p>Configure how users reach you</p></div></div>
+        <div class="admin-panel" style="max-width:500px;">
+          <div class="form-group"><label>Owner Name</label><input type="text" id="cfgOwnerName"></div>
+          <div class="form-group"><label>Support Message</label><textarea id="cfgSupportMsg"></textarea></div>
+          <div class="form-group"><label>WhatsApp Number (with country code)</label><input type="text" id="cfgWhatsapp" placeholder="e.g. 919999999999"></div>
+          <div class="form-group"><label>Instagram Username</label><input type="text" id="cfgInstagram" placeholder="e.g. apexarena"></div>
+          <div class="form-group"><label>Telegram Username</label><input type="text" id="cfgTelegram" placeholder="e.g. apexarena"></div>
+          <button class="btn btn-primary btn-block" onclick="saveContacts()">Save Contact Settings</button>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="admin-page" id="apage-settings">
+        <div class="admin-page-head"><div><h2>Settings</h2><p>Global website configuration</p></div></div>
+        <div class="admin-panel" style="max-width:500px;">
+          <div class="form-group"><label>Website Name</label><input type="text" id="cfgSiteName"></div>
+          <div class="form-group">
+            <label>Website Logo (optional)</label>
+            <div class="file-drop" id="siteLogoDrop">
+              <input type="file" accept="image/*" onchange="handleSettingsLogoUpload(event)">
+              <img class="preview hidden" id="siteLogoPreview">
+              <div class="fd-text">Click to upload logo</div>
+            </div>
+          </div>
+          <div class="form-group"><label>Footer Text</label><textarea id="cfgFooterText"></textarea></div>
+          <div class="form-group">
+            <label>Registration</label>
+            <select id="cfgRegEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+          </div>
+          <div class="form-group">
+            <label>Maintenance Mode</label>
+            <select id="cfgMaintenance"><option value="false">Off</option><option value="true">On</option></select>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="saveSettings()">Save Settings</button>
+        </div>
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="admin-page" id="apage-preview">
+        <div class="admin-page-head"><div><h2>Preview Website</h2><p>See exactly what public users see</p></div></div>
+        <p style="color:var(--muted);margin-bottom:20px;">Click below to open the live public homepage in this view.</p>
+        <button class="btn btn-primary" onclick="previewPublicSite()">🌐 Open Public Homepage</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ EVENT FORM MODAL (ADMIN) ============ -->
+<div class="modal-overlay" id="modalEventForm">
+  <div class="modal-box wide">
+    <div class="modal-head"><h3 id="eventFormTitle">Create Event</h3><button class="modal-close" onclick="closeModal('modalEventForm')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="efId">
+      <div class="form-row">
+        <div class="form-group"><label>Event Name *</label><input type="text" id="efName"></div>
+        <div class="form-group"><label>Subtitle</label><input type="text" id="efSubtitle"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Event Logo</label>
+          <div class="file-drop"><input type="file" accept="image/*" onchange="uploadToPreview(event,'efLogoPreview','efLogoData')"><img class="preview hidden" id="efLogoPreview"><div class="fd-text">Click to upload logo</div></div>
+        </div>
+        <div class="form-group">
+          <label>Event Banner</label>
+          <div class="file-drop"><input type="file" accept="image/*" onchange="uploadToPreview(event,'efBannerPreview','efBannerData')"><img class="preview hidden" id="efBannerPreview"><div class="fd-text">Click to upload banner</div></div>
+        </div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="efDescription"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Date *</label><input type="date" id="efDate"></div>
+        <div class="form-group"><label>Time *</label><input type="time" id="efTime"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Timezone</label><input type="text" id="efTimezone" value="IST (UTC+5:30)"></div>
+        <div class="form-group"><label>Team Format</label>
+          <select id="efFormat"><option>Solo</option><option>Duo</option><option selected>Squad (4)</option><option>Custom</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Entry Fee (₹) *</label><input type="number" id="efFee" min="0"></div>
+        <div class="form-group"><label>Prize Pool (₹) *</label><input type="number" id="efPrize" min="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Maximum Slots *</label><input type="number" id="efSlots" min="1"></div>
+        <div class="form-group"><label>Status</label>
+          <select id="efStatus"><option>FILLING</option><option>LIVE</option><option>FULL</option><option>COMPLETED</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Rules (one per line)</label><textarea id="efRules" placeholder="No teaming with enemies&#10;No hacking/cheating&#10;Follow scheduled match time"></textarea></div>
+      <div class="form-group"><label>Instructions (one per line)</label><textarea id="efInstructions" placeholder="Join lobby 15 mins before match&#10;Keep Discord open"></textarea></div>
+      <div class="form-group"><label>Payment Instructions</label><textarea id="efPaymentInstructions" placeholder="Scan QR / pay to UPI ID and click Payment Completed"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>UPI ID</label><input type="text" id="efUpi" placeholder="example@upi"></div>
+        <div class="form-group">
+          <label>QR Image</label>
+          <div class="file-drop"><input type="file" accept="image/*" onchange="uploadToPreview(event,'efQrPreview','efQrData')"><img class="preview hidden" id="efQrPreview"><div class="fd-text">Click to upload QR</div></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" id="efPublished" style="width:auto;margin-right:8px;"> Publish this event (visible on public homepage)</label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalEventForm')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEventForm()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TEAM FORM MODAL (ADMIN) ============ -->
+<div class="modal-overlay" id="modalTeamForm">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="teamFormTitle">Create Team</h3><button class="modal-close" onclick="closeModal('modalTeamForm')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="tfId">
+      <div class="form-group"><label>Team Name *</label><input type="text" id="tfName"></div>
+      <div class="form-group"><label>Event *</label><select id="tfEvent"></select></div>
+      <div class="form-group"><label>Maximum Members *</label><input type="number" id="tfMaxMembers" value="4" min="1"></div>
+      <div class="form-group">
+        <label>Team Logo</label>
+        <div class="file-drop"><input type="file" accept="image/*" onchange="uploadToPreview(event,'tfLogoPreview','tfLogoData')"><img class="preview hidden" id="tfLogoPreview"><div class="fd-text">Click to upload logo</div></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalTeamForm')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTeamForm()">Save Team</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN TEAM MEMBERS VIEW MODAL ============ -->
+<div class="modal-overlay" id="modalAdminTeamMembers">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="adminTeamMembersTitle">Roster</h3><button class="modal-close" onclick="closeModal('modalAdminTeamMembers')">&times;</button></div>
+    <div class="modal-body"><div class="member-list" id="adminTeamMembersList"></div></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   STORAGE LAYER — RENDER POSTGRES + REALTIME SSE
+   ---------------------------------------------------------
+   Render backend is the shared source of truth. localStorage remains
+   a cache/fallback so the existing UI can keep using safeGet/safeSet.
+========================================================= */
+const DB_KEYS = ['events','teams','players','payments','results','contacts','settings','winners'];
+const LOCAL_PREFIX = 'aa_';
+const API_BASE = '';
+
+let realtimeEnabled = false;
+let realtimeReady = false;
+let realtimeSource = null;
+let realtimeInitialSyncDone = false;
+let pendingWrites = {};
+
+function safeGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(LOCAL_PREFIX+key);
+    if(!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed === null || parsed === undefined ? fallback : parsed;
+  }catch(e){
+    console.warn('Corrupted local data for', key, '- resetting.');
+    localStorage.removeItem(LOCAL_PREFIX+key);
+    return fallback;
+  }
+}
+
+function cacheSet(key, value){
+  try{ localStorage.setItem(LOCAL_PREFIX+key, JSON.stringify(value)); }
+  catch(e){ console.error('Local cache error', e); }
+}
+
+function setRealtimeStatus(text, state){
+  const dot = document.getElementById('realtimeDot');
+  const label = document.getElementById('realtimeStatusText');
+  if(!dot || !label) return;
+  label.textContent = text;
+  dot.style.background = state==='live' ? '#22c55e' : state==='connecting' ? '#f59e0b' : '#777';
+}
+
+function getPendingWrites(){
+  try{return JSON.parse(localStorage.getItem(LOCAL_PREFIX+'pendingWrites')||'{}')||{};}catch(e){return {};}
+}
+function savePendingWrites(){
+  try{localStorage.setItem(LOCAL_PREFIX+'pendingWrites', JSON.stringify(pendingWrites));}catch(e){}
+}
+
+async function writeRemote(key, value){
+  if(!DB_KEYS.includes(key)) return;
+  try{
+    const res = await fetch(API_BASE+'/api/state/'+encodeURIComponent(key), {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({value})
+    });
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    delete pendingWrites[key]; savePendingWrites();
+  }catch(err){
+    pendingWrites[key] = value; savePendingWrites();
+    console.error('Render backend write failed for '+key, err);
+    setRealtimeStatus('Offline — saved locally','local');
+  }
+}
+
+function safeSet(key, value){
+  cacheSet(key, value);
+  if(DB_KEYS.includes(key)){
+    pendingWrites = getPendingWrites();
+    pendingWrites[key] = value;
+    savePendingWrites();
+    if(realtimeEnabled) writeRemote(key, value);
+  }
+}
+
+async function flushPendingWrites(){
+  if(!realtimeEnabled) return;
+  pendingWrites = getPendingWrites();
+  const entries = Object.entries(pendingWrites);
+  for(const [key,value] of entries) await writeRemote(key,value);
+}
+
+async function startRealtimeSync(){
+  try{
+    setRealtimeStatus('Connecting…','connecting');
+    const res = await fetch(API_BASE+'/api/state', {cache:'no-store'});
+    if(!res.ok) throw new Error('Backend HTTP '+res.status);
+    const payload = await res.json();
+    const remote = payload && payload.state ? payload.state : {};
+    realtimeEnabled = true;
+
+    const remoteKeys = Object.keys(remote);
+    if(remoteKeys.length){
+      remoteKeys.forEach(key=>{ if(DB_KEYS.includes(key)) cacheSet(key, remote[key]); });
+      pendingWrites = {};
+      savePendingWrites();
+    }else{
+      // First deployment: seed the server from the existing local seed data.
+      for(const key of DB_KEYS){
+        const localValue = safeGet(key, null);
+        if(localValue !== null) await writeRemote(key, localValue);
+      }
+    }
+
+    realtimeInitialSyncDone = true;
+    refreshAllDashboards();
+    applySettingsToUI();
+    await flushPendingWrites();
+
+    if(realtimeSource) realtimeSource.close();
+    realtimeSource = new EventSource(API_BASE+'/api/events');
+    realtimeSource.onopen = ()=>{
+      realtimeReady = true;
+      setRealtimeStatus('Live sync','live');
+      refreshAllDashboards();
+    };
+    realtimeSource.onmessage = (event)=>{
+      try{
+        const msg = JSON.parse(event.data);
+        if(!msg || !DB_KEYS.includes(msg.key)) return;
+        cacheSet(msg.key, msg.value);
+        delete pendingWrites[msg.key]; savePendingWrites();
+        refreshAllDashboards();
+        applySettingsToUI();
+      }catch(err){ console.warn('Realtime message error',err); }
+    };
+    realtimeSource.onerror = ()=>{
+      realtimeReady = false;
+      setRealtimeStatus('Reconnecting…','connecting');
+    };
+
+    window.addEventListener('online', ()=>{ flushPendingWrites(); startRealtimeSync(); });
+    return true;
+  }catch(err){
+    console.error('Render realtime initialization failed:', err);
+    realtimeEnabled = false;
+    realtimeReady = false;
+    setRealtimeStatus('Local mode','local');
+    return false;
+  }
+}
+
+function getRealtimeStatus(){ return {enabled: realtimeEnabled, ready: realtimeReady}; }
+
+function uid(prefix){ return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+/* =========================================================
+   DEFAULT / SEED DATA
+========================================================= */
+function seedIfEmpty(){
+  if(safeGet('events', null) === null){
+    const ev1 = {
+      id: uid('ev'),
+      name: 'FIRE STORM SQUAD SHOWDOWN',
+      subtitle: 'Free Fire Battle Royale Championship',
+      logo: '', banner: '',
+      description: 'Join the most electrifying Free Fire squad tournament of the season. Battle it out across multiple maps for glory and cash prizes.',
+      date: '2026-09-15', time: '19:00', timezone: 'IST (UTC+5:30)',
+      entryFee: 100, prizePool: 25000, teamFormat: 'Squad (4)', maxSlots: 48,
+      rules: 'No teaming with enemy squads.\nNo use of hacks, mods or emulator exploits.\nMatch will start on time — late entries disqualified.\nRoom ID and password shared 15 mins before match.',
+      instructions: 'Join the Discord server 30 minutes before match time.\nKeep your game username exactly as registered.\nScreen recording mandatory for finalists.',
+      paymentInstructions: 'Scan the QR code or pay directly to the UPI ID shown. After payment, click "Payment Completed" below and wait for organizer approval.',
+      upiId: 'apexarena@upi', qrImage: '',
+      status: 'FILLING', published: true, createdAt: Date.now()
+    };
+    const ev2 = {
+      id: uid('ev'),
+      name: 'VALOR CLASH DUO CUP',
+      subtitle: 'BGMI 2v2 Knockout Series',
+      logo: '', banner: '',
+      description: 'A fast paced duo knockout tournament. Bring your best partner and fight to the top of the leaderboard.',
+      date: '2026-09-22', time: '20:30', timezone: 'IST (UTC+5:30)',
+      entryFee: 60, prizePool: 12000, teamFormat: 'Duo', maxSlots: 32,
+      rules: 'Duo only — exactly 2 players per team.\nEmulator players not allowed.\nAny form of teaming will lead to permanent ban.',
+      instructions: 'Custom room details will be sent 15 mins prior.\nBoth players must join voice chat.',
+      paymentInstructions: 'Pay entry fee via UPI QR shown, then confirm payment.',
+      upiId: 'apexarena@upi', qrImage: '',
+      status: 'LIVE', published: true, createdAt: Date.now()-100000
+    };
+    safeSet('events', [ev1, ev2]);
+  }
+  if(safeGet('teams', null) === null){
+    const events = safeGet('events', []);
+    const teams = [];
+    if(events[0]){
+      teams.push({id:uid('tm'), name:'Phoenix Reapers', eventId:events[0].id, maxMembers:4, logo:''});
+      teams.push({id:uid('tm'), name:'Shadow Wolves', eventId:events[0].id, maxMembers:4, logo:''});
+      teams.push({id:uid('tm'), name:'Titan Legion', eventId:events[0].id, maxMembers:4, logo:''});
+    }
+    if(events[1]){
+      teams.push({id:uid('tm'), name:'Crimson Duo', eventId:events[1].id, maxMembers:2, logo:''});
+      teams.push({id:uid('tm'), name:'Nova Strikers', eventId:events[1].id, maxMembers:2, logo:''});
+    }
+    safeSet('teams', teams);
+  }
+  if(safeGet('players', null) === null) safeSet('players', []);
+  if(safeGet('payments', null) === null) safeSet('payments', []);
+  if(safeGet('results', null) === null) safeSet('results', {});
+  if(safeGet('contacts', null) === null){
+    safeSet('contacts', {
+      ownerName: 'Apex Arena Team',
+      supportMsg: "We're here to help with registrations, payments and match queries.",
+      whatsapp: '919999999999', instagram: 'apexarena', telegram: 'apexarena'
+    });
+  }
+  if(safeGet('settings', null) === null){
+    safeSet('settings', {
+      siteName: 'APEX ARENA', logo: '', footerText: 'The premier esports tournament management platform for competitive gamers worldwide.',
+      regEnabled: true, maintenance: false
+    });
+  }
+  if(safeGet('winners', null) === null) safeSet('winners', {});
+}
+seedIfEmpty();
+
+/* =========================================================
+   TOAST
+========================================================= */
+function toast(msg, type){
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' '+type : '');
+  t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='.3s'; setTimeout(()=>t.remove(),300); }, 3200);
+}
+
+/* =========================================================
+   MODAL HELPERS
+========================================================= */
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click', e=>{ if(e.target === el) el.classList.remove('active'); });
+});
+
+/* =========================================================
+   PUBLIC NAVIGATION
+========================================================= */
+let currentEventId = null;
+function goToPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  const target = document.getElementById('page-'+page);
+  if(target) target.classList.remove('hidden');
+  document.querySelectorAll('.nav-link').forEach(a=>a.classList.remove('active'));
+  const link = document.querySelector(`.nav-link[data-page="${page}"]`);
+  if(link) link.classList.add('active');
+  document.getElementById('navLinks').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='events') renderAllEvents();
+  if(page==='home') renderHome();
+  if(page==='contactPage') renderGeneralContact();
+}
+document.querySelectorAll('.nav-link').forEach(a=>{
+  a.addEventListener('click', e=>{ e.preventDefault(); goToPage(a.dataset.page); });
+});
+document.getElementById('navToggle').addEventListener('click', ()=>{
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+/* =========================================================
+   RENDER: SETTINGS-DEPENDENT BRANDING
+========================================================= */
+function applySettingsToUI(){
+  const s = safeGet('settings', {});
+  ['siteBrandName','aboutBrandName','footerBrandName'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.textContent = s.siteName || 'APEX ARENA';
+  });
+  document.getElementById('footerText').textContent = s.footerText || '';
+  document.title = (s.siteName || 'APEX ARENA') + ' — Esports Tournament Platform';
+}
+
+/* =========================================================
+   EVENT CARD BUILDER
+========================================================= */
+function computeSlotsUsed(eventId){
+  const players = safeGet('players', []);
+  return players.filter(p=>p.eventId===eventId && p.paymentStatus==='APPROVED').length;
+}
+function buildEventCard(ev, isAdmin){
+  const used = computeSlotsUsed(ev.id);
+  const pct = ev.maxSlots>0 ? Math.min(100, Math.round((used/ev.maxSlots)*100)) : 0;
+  const remaining = Math.max(0, ev.maxSlots - used);
+  const bannerContent = ev.banner
+    ? `<img src="${ev.banner}" alt="banner">`
+    : `<div class="event-logo-fallback">${(ev.name||'?').charAt(0)}</div>`;
+  return `
+  <div class="event-card" ${isAdmin ? '' : `onclick="openEventDetail('${ev.id}')"`}>
+    <div class="event-banner">${bannerContent}<span class="status-badge status-${ev.status}">${ev.status}</span></div>
+    <div class="event-body">
+      <h3>${escapeHtml(ev.name)}</h3>
+      <div class="event-sub">${escapeHtml(ev.subtitle||'')}</div>
+      <div class="event-meta">
+        <div class="meta-item"><div class="lbl">Date</div><div class="val">${formatDate(ev.date)}</div></div>
+        <div class="meta-item"><div class="lbl">Start Time</div><div class="val">${ev.time||'-'}</div></div>
+        <div class="meta-item"><div class="lbl">Entry Fee</div><div class="val orange">₹${ev.entryFee||0}</div></div>
+        <div class="meta-item"><div class="lbl">Prize Pool</div><div class="val orange">₹${(ev.prizePool||0).toLocaleString()}</div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>${used}/${ev.maxSlots} Slots Filled</span><span>${remaining} left</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="event-footer-row">
+        <span class="team-format-tag">${escapeHtml(ev.teamFormat||'-')}</span>
+        ${isAdmin ? '' : '<button class="btn btn-outline btn-sm">VIEW EVENT</button>'}
+      </div>
+    </div>
+  </div>`;
+}
+function escapeHtml(str){
+  if(!str) return '';
+  return String(str).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function formatDate(dateStr){
+  if(!dateStr) return '-';
+  try{
+    const d = new Date(dateStr+'T00:00:00');
+    return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  }catch(e){ return dateStr; }
+}
+
+/* =========================================================
+   RENDER: HOME
+========================================================= */
+function renderHome(){
+  applySettingsToUI();
+  const events = safeGet('events', []).filter(e=>e.published);
+  const grid = document.getElementById('homeEventsGrid');
+  if(events.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No Events Yet</h3><p>Check back soon — new tournaments are being announced.</p></div>`;
+  } else {
+    grid.innerHTML = events.slice(0,6).map(ev=>buildEventCard(ev,false)).join('');
+  }
+  const players = safeGet('players', []).filter(p=>p.paymentStatus==='APPROVED');
+  const teams = safeGet('teams', []);
+  document.getElementById('statTotalEvents').textContent = events.length;
+  document.getElementById('statTotalPlayers').textContent = players.length;
+  document.getElementById('statTotalTeams').textContent = teams.length;
+  const totalPrize = events.reduce((s,e)=>s+(Number(e.prizePool)||0),0);
+  document.getElementById('statPrizePool').textContent = '₹'+totalPrize.toLocaleString();
+}
+
+/* =========================================================
+   RENDER: ALL EVENTS PAGE
+========================================================= */
+let eventsFilterStatus = 'ALL';
+function filterEvents(status){
+  eventsFilterStatus = status;
+  document.querySelectorAll('#eventsFilterBar .filter-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`#eventsFilterBar .filter-chip[data-status="${status}"]`).classList.add('active');
+  renderAllEvents();
+}
+function renderAllEvents(){
+  let events = safeGet('events', []).filter(e=>e.published);
+  if(eventsFilterStatus !== 'ALL') events = events.filter(e=>e.status===eventsFilterStatus);
+  const grid = document.getElementById('allEventsGrid');
+  if(events.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No Events Found</h3><p>Try a different filter or check back later.</p></div>`;
+  } else {
+    grid.innerHTML = events.map(ev=>buildEventCard(ev,false)).join('');
+  }
+}
+
+/* =========================================================
+   RENDER: GENERAL CONTACT
+========================================================= */
+function renderGeneralContact(){
+  const c = safeGet('contacts', {});
+  const grid = document.getElementById('generalContactGrid');
+  grid.innerHTML = buildContactButtons(c);
+}
+function buildContactButtons(c){
+  let html = '';
+  if(c.whatsapp) html += `<a class="contact-btn whatsapp" href="https://wa.me/${c.whatsapp}" target="_blank"><span class="contact-icon">💬</span><div><b>CONTACT ON WHATSAPP</b><span>${c.ownerName||''}</span></div></a>`;
+  if(c.instagram) html += `<a class="contact-btn instagram" href="https://instagram.com/${c.instagram}" target="_blank"><span class="contact-icon">📸</span><div><b>CONTACT ON INSTAGRAM</b><span>@${c.instagram}</span></div></a>`;
+  if(c.telegram) html += `<a class="contact-btn telegram" href="https://t.me/${c.telegram}" target="_blank"><span class="contact-icon">✈️</span><div><b>CONTACT ON TELEGRAM</b><span>@${c.telegram}</span></div></a>`;
+  if(!html) html = `<div class="empty-state">No contact methods configured yet.</div>`;
+  if(c.supportMsg) html = `<p style="color:var(--muted);text-align:center;margin-bottom:20px;">${escapeHtml(c.supportMsg)}</p>` + html;
+  return html;
+}
+
+/* =========================================================
+   EVENT DETAIL PAGE
+========================================================= */
+function openEventDetail(eventId){
+  const ev = safeGet('events', []).find(e=>e.id===eventId);
+  if(!ev){ toast('Event not found','error'); return; }
+  currentEventId = eventId;
+  document.getElementById('edBanner').innerHTML = (ev.banner ? `<img src="${ev.banner}">` : '') +
+    `<div class="event-hero-content">
+      <span class="status-badge status-${ev.status}" style="position:static;display:inline-block;margin-bottom:12px;">${ev.status}</span>
+      <h1>${escapeHtml(ev.name)}</h1>
+      <p style="color:var(--muted);">${escapeHtml(ev.subtitle||'')}</p>
+    </div>`;
+  document.getElementById('edDate').textContent = formatDate(ev.date);
+  document.getElementById('edTime').textContent = (ev.time||'-') + ' ' + (ev.timezone||'');
+  document.getElementById('edFee').textContent = '₹'+(ev.entryFee||0);
+  document.getElementById('edPrize').textContent = '₹'+(ev.prizePool||0).toLocaleString();
+  document.getElementById('edFormat').textContent = ev.teamFormat||'-';
+  const used = computeSlotsUsed(ev.id);
+  document.getElementById('edSlots').textContent = `${used}/${ev.maxSlots}`;
+  const pct = ev.maxSlots>0 ? Math.min(100, Math.round((used/ev.maxSlots)*100)) : 0;
+  document.getElementById('edProgressFill').style.width = pct+'%';
+  document.getElementById('edProgressText').textContent = pct+'%';
+  goToPage('eventDetail');
+  checkAndShowWinnerPopup(eventId);
+}
+
+/* =========================================================
+   TEAMS MODAL (PUBLIC)
+========================================================= */
+function openTeamsModal(){
+  const teams = safeGet('teams', []).filter(t=>t.eventId===currentEventId);
+  const grid = document.getElementById('teamsModalGrid');
+  if(teams.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No teams created for this event yet.</div>`;
+  } else {
+    grid.innerHTML = teams.map(t=>{
+      const members = safeGet('players', []).filter(p=>p.teamId===t.id && p.paymentStatus==='APPROVED');
+      const logo = t.logo ? `<img src="${t.logo}">` : t.name.charAt(0);
+      return `<div class="team-card" onclick="openTeamMembers('${t.id}')">
+        <div class="team-logo-circle">${logo}</div>
+        <h4>${escapeHtml(t.name)}</h4>
+        <div class="tc-meta">${members.length}/${t.maxMembers} Members</div>
+        <div class="badge-inline" style="margin-top:8px;background:${members.length>=t.maxMembers?'#ff3b3b22':'#2bd97c22'};color:${members.length>=t.maxMembers?'#ff3b3b':'#2bd97c'};">${members.length>=t.maxMembers?'FULL':'OPEN'}</div>
+      </div>`;
+    }).join('');
+  }
+  openModal('modalTeams');
+}
+function openTeamMembers(teamId){
+  const team = safeGet('teams', []).find(t=>t.id===teamId);
+  if(!team) return;
+  document.getElementById('teamMembersTitle').textContent = team.name + ' — Roster';
+  const members = safeGet('players', []).filter(p=>p.teamId===teamId && p.paymentStatus==='APPROVED');
+  const results = safeGet('results', {})[currentEventId] || {};
+  const list = document.getElementById('teamMembersList');
+  if(members.length===0){
+    list.innerHTML = `<div class="empty-state">No approved members yet.</div>`;
+  } else {
+    list.innerHTML = members.map(m=>{
+      const r = results[m.id] || {};
+      return `<div class="member-row">
+        <img class="member-photo" src="${m.photo}" alt="${escapeHtml(m.name)}">
+        <div class="member-info"><b>${escapeHtml(m.name)}</b><span>ID: ${m.playerId} · UID: ${escapeHtml(m.uid)}</span></div>
+        <div class="member-stats">
+          <div><span>${r.kills!==undefined?r.kills:'-'}</span><small>Kills</small></div>
+          <div><span>${r.score!==undefined?r.score:'-'}</span><small>Score</small></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  openModal('modalTeamMembers');
+}
+
+/* =========================================================
+   RESULTS MODAL (PUBLIC)
+========================================================= */
+let resultsFilterMode = 'ALL';
+function openResultsModal(){
+  resultsFilterMode = 'ALL';
+  document.querySelectorAll('#modalResults .filter-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector('#modalResults .filter-chip[data-rf="ALL"]').classList.add('active');
+  document.getElementById('resultsTeamSelectWrap').classList.add('hidden');
+  populateResultsTeamSelect();
+  renderLeaderboard();
+  openModal('modalResults');
+}
+function populateResultsTeamSelect(){
+  const teams = safeGet('teams', []).filter(t=>t.eventId===currentEventId);
+  const sel = document.getElementById('resultsTeamSelect');
+  sel.innerHTML = teams.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+}
+function filterResults(mode){
+  resultsFilterMode = mode;
+  document.querySelectorAll('#modalResults .filter-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`#modalResults .filter-chip[data-rf="${mode}"]`).classList.add('active');
+  document.getElementById('resultsTeamSelectWrap').classList.toggle('hidden', mode!=='TEAM');
+  renderLeaderboard();
+}
+function renderLeaderboard(){
+  const players = safeGet('players', []).filter(p=>p.eventId===currentEventId && p.paymentStatus==='APPROVED');
+  const teams = safeGet('teams', []);
+  const results = safeGet('results', {})[currentEventId] || {};
+  let rows = players.map(p=>{
+    const r = results[p.id] || {kills:0, score:0};
+    const team = teams.find(t=>t.id===p.teamId);
+    return {...p, kills:r.kills||0, score:r.score||0, teamName: team?team.name:'-'};
+  });
+  if(resultsFilterMode==='TEAM'){
+    const teamId = document.getElementById('resultsTeamSelect').value;
+    rows = rows.filter(r=>r.teamId===teamId);
+  }
+  rows.sort((a,b)=> resultsFilterMode==='KILLS' ? b.kills-a.kills : b.score-a.score);
+  const body = document.getElementById('leaderboardBody');
+  if(rows.length===0){
+    body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px;">No results available yet.</td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map((r,i)=>{
+    const rank = i+1;
+    let medal = rank;
+    let rankClass = '';
+    if(rank===1){medal='🥇 1'; rankClass='rank-1';}
+    else if(rank===2){medal='🥈 2'; rankClass='rank-2';}
+    else if(rank===3){medal='🥉 3'; rankClass='rank-3';}
+    return `<tr>
+      <td class="rank-badge ${rankClass}">${medal}</td>
+      <td><div class="player-cell"><img src="${r.photo}">${escapeHtml(r.name)}</div></td>
+      <td>${r.playerId}</td>
+      <td>${escapeHtml(r.uid)}</td>
+      <td>${escapeHtml(r.teamName)}</td>
+      <td>${r.kills}</td>
+      <td>${r.score}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* =========================================================
+   RULES MODAL (PUBLIC)
+========================================================= */
+function openRulesModal(){
+  const ev = safeGet('events', []).find(e=>e.id===currentEventId);
+  if(!ev) return;
+  const sections = [
+    {title:'Rules', content: ev.rules || 'No rules specified.'},
+    {title:'Instructions', content: ev.instructions || 'No instructions specified.'},
+    {title:'Match Information', content: `Date: ${formatDate(ev.date)}\nTime: ${ev.time} ${ev.timezone||''}\nFormat: ${ev.teamFormat}\nMax Slots: ${ev.maxSlots}`},
+    {title:'Entry Requirements', content: `Entry Fee: ₹${ev.entryFee}\nValid game UID required.\nProfile photo required for registration.`},
+    {title:'Payment Instructions', content: ev.paymentInstructions || 'Contact organizer for payment details.'}
+  ];
+  document.getElementById('rulesModalBody').innerHTML = sections.map((s,i)=>`
+    <div class="accordion-item ${i===0?'open':''}">
+      <div class="accordion-head" onclick="toggleAccordion(this)"><span>${s.title}</span><span class="accordion-arrow">▾</span></div>
+      <div class="accordion-panel"><div class="accordion-panel-inner">${escapeHtml(s.content)}</div></div>
+    </div>`).join('');
+  openModal('modalRules');
+}
+function toggleAccordion(headEl){
+  headEl.parentElement.classList.toggle('open');
+}
+function openGeneralRulesInfo(){
+  goToPage('about');
+}
+
+/* =========================================================
+   EVENT CONTACT MODAL (PUBLIC)
+========================================================= */
+function openEventContactModal(){
+  const c = safeGet('contacts', {});
+  document.getElementById('eventContactGrid').innerHTML = buildContactButtons(c);
+  openModal('modalEventContact');
+}
+
+/* =========================================================
+   REGISTRATION FLOW
+========================================================= */
+let regPhotoData = '';
+let regGeneratedPlayerId = '';
+
+function startRegistration(){
+  const settings = safeGet('settings', {});
+  if(settings.regEnabled === false){
+    toast('Registrations are currently disabled by the organizer.', 'error');
+    return;
+  }
+  const ev = safeGet('events', []).find(e=>e.id===currentEventId);
+  if(!ev) return;
+  if(ev.status === 'FULL' || ev.status === 'COMPLETED'){
+    toast('This event is not open for registration.', 'error');
+    return;
+  }
+  const used = computeSlotsUsed(ev.id);
+  if(used >= ev.maxSlots){
+    toast('All slots are filled for this event.', 'error');
+    return;
+  }
+  // reset form
+  document.getElementById('regName').value='';
+  document.getElementById('regUID').value='';
+  document.getElementById('regPhotoPreview').classList.add('hidden');
+  document.getElementById('regPhotoText').textContent = 'Click or drag to upload photo';
+  document.getElementById('regPlayerId').value='';
+  regPhotoData=''; regGeneratedPlayerId='';
+  document.querySelectorAll('#modalRegister .error-msg').forEach(e=>e.classList.remove('show'));
+  const teams = safeGet('teams', []).filter(t=>t.eventId===currentEventId);
+  const teamSel = document.getElementById('regTeam');
+  if(teams.length===0){
+    teamSel.innerHTML = `<option value="">No teams available</option>`;
+  } else {
+    teamSel.innerHTML = `<option value="">-- Select Team --</option>` + teams.map(t=>{
+      const members = safeGet('players', []).filter(p=>p.teamId===t.id && p.paymentStatus==='APPROVED');
+      const full = members.length >= t.maxMembers;
+      return `<option value="${t.id}" ${full?'disabled':''}>${escapeHtml(t.name)} (${members.length}/${t.maxMembers})${full?' - FULL':''}</option>`;
+    }).join('');
+  }
+  document.getElementById('regStep1').classList.remove('hidden');
+  document.getElementById('regStep2').classList.add('hidden');
+  document.getElementById('regDot1').classList.add('active'); document.getElementById('regDot1').classList.remove('done');
+  document.getElementById('regDot2').classList.remove('active');
+  document.getElementById('regFooter').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal('modalRegister')">Cancel</button>
+    <button class="btn btn-primary" id="regContinueBtn" onclick="regStep1Continue()">Continue →</button>`;
+  openModal('modalRegister');
+}
+function handlePhotoUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    regPhotoData = ev.target.result;
+    const prev = document.getElementById('regPhotoPreview');
+    prev.src = regPhotoData; prev.classList.remove('hidden');
+    document.getElementById('regPhotoText').textContent = file.name;
+  };
+  reader.readAsDataURL(file);
+}
+function regStep1Continue(){
+  let valid = true;
+  const name = document.getElementById('regName').value.trim();
+  const uidVal = document.getElementById('regUID').value.trim();
+  const teamId = document.getElementById('regTeam').value;
+
+  document.querySelectorAll('#regStep1 .error-msg').forEach(e=>e.classList.remove('show'));
+
+  if(name.length < 3){ document.getElementById('errRegName').classList.add('show'); valid=false; }
+  if(uidVal.length < 2){ document.getElementById('errRegUID').classList.add('show'); valid=false; }
+  else {
+    const dup = safeGet('players', []).find(p=>p.eventId===currentEventId && p.uid.toLowerCase()===uidVal.toLowerCase() && p.paymentStatus!=='REJECTED');
+    if(dup){ document.getElementById('errRegUID').textContent='This UID is already registered for this event.'; document.getElementById('errRegUID').classList.add('show'); valid=false; }
+  }
+  if(!regPhotoData){ document.getElementById('errRegPhoto').classList.add('show'); valid=false; }
+  if(!teamId){ document.getElementById('errRegTeam').classList.add('show'); valid=false; }
+  if(!valid) return;
+
+  regGeneratedPlayerId = 'PLY-' + Date.now().toString(36).toUpperCase().slice(-6);
+  document.getElementById('regPlayerId').value = regGeneratedPlayerId;
+
+  // move to step 2 (payment) — DO NOT add to team yet
+  const ev = safeGet('events', []).find(e=>e.id===currentEventId);
+  const team = safeGet('teams', []).find(t=>t.id===teamId);
+  document.getElementById('payQrBox').innerHTML = ev.qrImage ? `<img src="${ev.qrImage}">` : `<span style="color:#999;font-size:12px;">No QR Uploaded</span>`;
+  document.getElementById('payUpiId').textContent = ev.upiId || '-';
+  document.getElementById('payAmount').textContent = '₹'+(ev.entryFee||0);
+  document.getElementById('payPlayerName').textContent = name;
+  document.getElementById('payPlayerId').textContent = regGeneratedPlayerId;
+  document.getElementById('payTeamName').textContent = team ? team.name : '-';
+  document.getElementById('payInstructions').textContent = ev.paymentInstructions || '';
+  document.getElementById('payStatusArea').innerHTML = '';
+
+  document.getElementById('regStep1').classList.add('hidden');
+  document.getElementById('regStep2').classList.remove('hidden');
+  document.getElementById('regDot1').classList.add('done');
+  document.getElementById('regDot2').classList.add('active');
+  document.getElementById('regFooter').innerHTML = `
+    <button class="btn btn-ghost" onclick="regBackToStep1()">← Back</button>
+    <button class="btn btn-primary" onclick="submitPayment()">PAYMENT COMPLETED</button>`;
+}
+function regBackToStep1(){
+  document.getElementById('regStep1').classList.remove('hidden');
+  document.getElementById('regStep2').classList.add('hidden');
+  document.getElementById('regDot1').classList.add('active'); document.getElementById('regDot1').classList.remove('done');
+  document.getElementById('regDot2').classList.remove('active');
+  document.getElementById('regFooter').innerHTML = `
+    <button class="btn btn-ghost" onclick="closeModal('modalRegister')">Cancel</button>
+    <button class="btn btn-primary" onclick="regStep1Continue()">Continue →</button>`;
+}
+function submitPayment(){
+  const name = document.getElementById('regName').value.trim();
+  const uidVal = document.getElementById('regUID').value.trim();
+  const teamId = document.getElementById('regTeam').value;
+  const ev = safeGet('events', []).find(e=>e.id===currentEventId);
+
+  const player = {
+    id: uid('pl'),
+    playerId: regGeneratedPlayerId,
+    name, uid: uidVal, photo: regPhotoData,
+    eventId: currentEventId, teamId: teamId,
+    paymentStatus: 'PENDING',
+    joinedAt: Date.now()
+  };
+  const players = safeGet('players', []);
+  players.push(player);
+  safeSet('players', players);
+
+  const payment = {
+    id: uid('pay'),
+    playerRowId: player.id,
+    playerId: player.playerId,
+    playerName: player.name, uid: player.uid, photo: player.photo,
+    eventId: currentEventId, eventName: ev.name,
+    teamId: teamId, teamName: (safeGet('teams',[]).find(t=>t.id===teamId)||{}).name || '-',
+    amount: ev.entryFee, status: 'PENDING',
+    createdAt: Date.now()
+  };
+  const payments = safeGet('payments', []);
+  payments.push(payment);
+  safeSet('payments', payments);
+
+  document.getElementById('payStatusArea').innerHTML = `<div class="text-center mt-10"><span class="status-pill pending">PENDING APPROVAL</span></div>`;
+  document.getElementById('regFooter').innerHTML = `<button class="btn btn-primary btn-block" onclick="closeModal('modalRegister');renderHome();">Done</button>`;
+  showAlertPopup('Contact owner to approve payment.');
+  refreshAllDashboards();
+}
+function showAlertPopup(message){
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay active';
+  overlay.style.zIndex = '6000';
+  overlay.innerHTML = `<div class="modal-box" style="max-width:380px;text-align:center;">
+    <div class="modal-body">
+      <div style="font-size:36px;margin-bottom:14px;">⏳</div>
+      <h3 style="margin-bottom:10px;">${escapeHtml(message)}</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Your registration is saved. The organizer will review and approve your payment shortly.</p>
+      <button class="btn btn-primary btn-block" onclick="this.closest('.modal-overlay').remove()">Okay, Got It</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+/* =========================================================
+   WINNER POPUP (PUBLIC)
+========================================================= */
+function checkAndShowWinnerPopup(eventId){
+  const winners = safeGet('winners', {});
+  const w = winners[eventId];
+  if(!w) return;
+  renderWinnerPopup(w);
+}
+function renderWinnerPopup(w){
+  const container = document.getElementById('winnerPopupContainer');
+  const logo = w.teamLogo ? `<img src="${w.teamLogo}">` : w.teamName.charAt(0);
+  let confetti = '';
+  const colors = ['#ff5e1a','#ff2b2b','#ffd700','#2bd97c','#fff'];
+  for(let i=0;i<40;i++){
+    const left = Math.random()*100;
+    const delay = Math.random()*1.5;
+    const dur = 2+Math.random()*2;
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    confetti += `<div class="confetti" style="left:${left}%;background:${color};animation-duration:${dur}s;animation-delay:${delay}s;"></div>`;
+  }
+  container.innerHTML = `
+  <div class="winner-popup" id="winnerPopupOverlay">
+    <div class="winner-box">
+      ${confetti}
+      <div class="trophy">🏆</div>
+      <h2>WINNER ANNOUNCED</h2>
+      <div class="winner-team-logo">${logo}</div>
+      <h1>${escapeHtml(w.teamName)}</h1>
+      <div class="winner-stats-row">
+        <div><span>${w.totalKills}</span><small>Total Kills</small></div>
+        <div><span>${w.totalScore}</span><small>Total Score</small></div>
+        <div><span>${escapeHtml(w.prize||'-')}</span><small>Prize</small></div>
+      </div>
+      <div class="member-list" style="text-align:left;margin:20px 0;">
+        ${w.members.map(m=>`<div class="member-row"><img class="member-photo" src="${m.photo}"><div class="member-info"><b>${escapeHtml(m.name)}</b><span>UID: ${escapeHtml(m.uid)}</span></div></div>`).join('')}
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">🎉 Congratulations to the winning team! 🎉</p>
+      <button class="btn btn-primary btn-block" onclick="document.getElementById('winnerPopupOverlay').remove()">Close</button>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   ADMIN LOGIN / SESSION
+========================================================= */
+const ADMIN_PASSWORD = 'Aman1080';
+function openAdminLogin(){
+  document.getElementById('adminPasswordInput').value = '';
+  document.getElementById('errAdminPass').classList.remove('show');
+  document.getElementById('adminLoginScreen').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('adminPasswordInput').focus(),100);
+}
+function closeAdminLogin(){
+  document.getElementById('adminLoginScreen').classList.add('hidden');
+}
+function attemptAdminLogin(){
+  const val = document.getElementById('adminPasswordInput').value;
+  if(val === ADMIN_PASSWORD){
+    safeSet('adminSession', {loggedIn:true, ts:Date.now()});
+    closeAdminLogin();
+    openAdminDashboard();
+    toast('Welcome back, Admin!', 'success');
+  } else {
+    document.getElementById('errAdminPass').classList.add('show');
+  }
+}
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey && e.shiftKey && (e.key==='A'||e.key==='a')){
+    e.preventDefault();
+    openAdminLogin();
+  }
+});
+function adminLogout(){
+  safeSet('adminSession', {loggedIn:false});
+  document.getElementById('adminShell').classList.remove('active');
+  document.getElementById('publicSite').classList.remove('hidden');
+  toast('Logged out successfully.');
+}
+
+/* =========================================================
+   ADMIN DASHBOARD NAVIGATION
+========================================================= */
+function openAdminDashboard(){
+  document.getElementById('publicSite').classList.add('hidden');
+  document.getElementById('adminShell').classList.add('active');
+  refreshAllDashboards();
+  switchAdminPage('dash');
+}
+document.querySelectorAll('.admin-nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>switchAdminPage(item.dataset.apage));
+});
+function switchAdminPage(page){
+  document.querySelectorAll('.admin-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-item').forEach(n=>n.classList.remove('active'));
+  const target = document.getElementById('apage-'+page);
+  if(target) target.classList.add('active');
+  const nav = document.querySelector(`.admin-nav-item[data-apage="${page}"]`);
+  if(nav) nav.classList.add('active');
+  document.getElementById('adminSidebar').classList.remove('open');
+  if(page==='dash') renderAdminDashboard();
+  if(page==='events') renderAdminEvents();
+  if(page==='teams') renderAdminTeamsPage();
+  if(page==='payments') renderAdminPendingPayments();
+  if(page==='players') renderAdminPlayersPage();
+  if(page==='results') renderResultsAdminPage();
+  if(page==='winner') renderWinnerPage();
+  if(page==='contacts') renderContactsForm();
+  if(page==='settings') renderSettingsForm();
+  if(page==='preview') {}
+}
+function toggleAdminSidebar(){
+  document.getElementById('adminSidebar').classList.toggle('open');
+}
+function previewPublicSite(){
+  document.getElementById('adminShell').classList.remove('active');
+  document.getElementById('publicSite').classList.remove('hidden');
+  goToPage('home');
+  toast('Viewing public site as a visitor. Use Ctrl+Shift+A to return.');
+}
+
+/* =========================================================
+   REFRESH ALL — central sync function (LIVE UPDATES)
+========================================================= */
+function refreshAllDashboards(){
+  renderHome();
+  if(document.getElementById('page-events') && !document.getElementById('page-events').classList.contains('hidden')) renderAllEvents();
+  if(document.getElementById('adminShell').classList.contains('active')){
+    const activePage = document.querySelector('.admin-nav-item.active');
+    if(activePage) switchAdminPage(activePage.dataset.apage);
+  }
+}
+
+/* =========================================================
+   FILE UPLOAD HELPER (generic, for admin forms)
+========================================================= */
+function uploadToPreview(e, previewId, dataAttrName){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const prev = document.getElementById(previewId);
+    prev.src = ev.target.result;
+    prev.classList.remove('hidden');
+    prev.dataset.value = ev.target.result;
+    window[dataAttrName] = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* =========================================================
+   ADMIN: DASHBOARD
+========================================================= */
+function renderAdminDashboard(){
+  const events = safeGet('events', []);
+  const teams = safeGet('teams', []);
+  const players = safeGet('players', []);
+  const payments = safeGet('payments', []);
+  const pending = payments.filter(p=>p.status==='PENDING');
+  const approved = players.filter(p=>p.paymentStatus==='APPROVED');
+  const totalSlots = events.reduce((s,e)=>s+(Number(e.maxSlots)||0),0);
+  const usedSlots = approved.length;
+
+  document.getElementById('dStatEvents').textContent = events.length;
+  document.getElementById('dStatTeams').textContent = teams.length;
+  document.getElementById('dStatPlayers').textContent = players.length;
+  document.getElementById('dStatPending').textContent = pending.length;
+  document.getElementById('dStatApproved').textContent = approved.length;
+  document.getElementById('dStatSlots').textContent = Math.max(0,totalSlots-usedSlots);
+
+  const recentRegs = [...players].sort((a,b)=>b.joinedAt-a.joinedAt).slice(0,5);
+  document.getElementById('dRecentRegs').innerHTML = recentRegs.length ? recentRegs.map(p=>{
+    const ev = events.find(e=>e.id===p.eventId);
+    return `<div class="list-row"><span>${escapeHtml(p.name)} <span class="sub">(${p.playerId})</span></span><span class="sub">${ev?escapeHtml(ev.name):'-'}</span></div>`;
+  }).join('') : `<div class="list-row"><span class="sub">No registrations yet</span></div>`;
+
+  const recentPayments = [...payments].sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  document.getElementById('dRecentPayments').innerHTML = recentPayments.length ? recentPayments.map(p=>{
+    return `<div class="list-row"><span>${escapeHtml(p.playerName)} <span class="sub">₹${p.amount}</span></span><span class="badge-inline" style="background:${p.status==='APPROVED'?'#2bd97c22':p.status==='REJECTED'?'#ff3b3b22':'#ffb02222'};color:${p.status==='APPROVED'?'#2bd97c':p.status==='REJECTED'?'#ff3b3b':'#ffb022'};">${p.status}</span></div>`;
+  }).join('') : `<div class="list-row"><span class="sub">No payments yet</span></div>`;
+
+  const recentApproved = [...approved].sort((a,b)=>b.joinedAt-a.joinedAt).slice(0,5);
+  document.getElementById('dApprovedPlayers').innerHTML = recentApproved.length ? recentApproved.map(p=>{
+    const team = teams.find(t=>t.id===p.teamId);
+    return `<div class="list-row"><span>${escapeHtml(p.name)}</span><span class="sub">${team?escapeHtml(team.name):'-'}</span></div>`;
+  }).join('') : `<div class="list-row"><span class="sub">No approved players yet</span></div>`;
+
+  document.getElementById('dEventStats').innerHTML = events.length ? events.map(ev=>{
+    const used = computeSlotsUsed(ev.id);
+    return `<div class="list-row"><span>${escapeHtml(ev.name)}</span><span class="sub">${used}/${ev.maxSlots} slots · ${ev.status}</span></div>`;
+  }).join('') : `<div class="list-row"><span class="sub">No events yet</span></div>`;
+}
+
+/* =========================================================
+   ADMIN: EVENTS MANAGEMENT
+========================================================= */
+let efLogoData='', efBannerData='', efQrData='';
+function openEventForm(eventData){
+  document.getElementById('eventFormTitle').textContent = eventData ? 'Edit Event' : 'Create Event';
+  document.getElementById('efId').value = eventData ? eventData.id : '';
+  document.getElementById('efName').value = eventData ? eventData.name : '';
+  document.getElementById('efSubtitle').value = eventData ? eventData.subtitle : '';
+  document.getElementById('efDescription').value = eventData ? eventData.description : '';
+  document.getElementById('efDate').value = eventData ? eventData.date : '';
+  document.getElementById('efTime').value = eventData ? eventData.time : '';
+  document.getElementById('efTimezone').value = eventData ? eventData.timezone : 'IST (UTC+5:30)';
+  document.getElementById('efFormat').value = eventData ? eventData.teamFormat : 'Squad (4)';
+  document.getElementById('efFee').value = eventData ? eventData.entryFee : '';
+  document.getElementById('efPrize').value = eventData ? eventData.prizePool : '';
+  document.getElementById('efSlots').value = eventData ? eventData.maxSlots : '';
+  document.getElementById('efStatus').value = eventData ? eventData.status : 'FILLING';
+  document.getElementById('efRules').value = eventData ? eventData.rules : '';
+  document.getElementById('efInstructions').value = eventData ? eventData.instructions : '';
+  document.getElementById('efPaymentInstructions').value = eventData ? eventData.paymentInstructions : '';
+  document.getElementById('efUpi').value = eventData ? eventData.upiId : '';
+  document.getElementById('efPublished').checked = eventData ? !!eventData.published : false;
+
+  efLogoData = eventData ? (eventData.logo||'') : '';
+  efBannerData = eventData ? (eventData.banner||'') : '';
+  efQrData = eventData ? (eventData.qrImage||'') : '';
+  setPreview('efLogoPreview', efLogoData);
+  setPreview('efBannerPreview', efBannerData);
+  setPreview('efQrPreview', efQrData);
+
+  openModal('modalEventForm');
+}
+function setPreview(id, val){
+  const el = document.getElementById(id);
+  if(val){ el.src=val; el.classList.remove('hidden'); } else { el.classList.add('hidden'); el.src=''; }
+}
+function saveEventForm(){
+  const name = document.getElementById('efName').value.trim();
+  const date = document.getElementById('efDate').value;
+  const time = document.getElementById('efTime').value;
+  const fee = document.getElementById('efFee').value;
+  const prize = document.getElementById('efPrize').value;
+  const slots = document.getElementById('efSlots').value;
+  if(!name || !date || !time || fee==='' || prize==='' || slots===''){
+    toast('Please fill all required fields (marked *).', 'error');
+    return;
+  }
+  const id = document.getElementById('efId').value;
+  const events = safeGet('events', []);
+  const data = {
+    id: id || uid('ev'),
+    name, subtitle: document.getElementById('efSubtitle').value.trim(),
+    logo: efLogoData, banner: efBannerData,
+    description: document.getElementById('efDescription').value.trim(),
+    date, time, timezone: document.getElementById('efTimezone').value.trim(),
+    entryFee: Number(fee), prizePool: Number(prize),
+    teamFormat: document.getElementById('efFormat').value,
+    maxSlots: Number(slots),
+    rules: document.getElementById('efRules').value.trim(),
+    instructions: document.getElementById('efInstructions').value.trim(),
+    paymentInstructions: document.getElementById('efPaymentInstructions').value.trim(),
+    upiId: document.getElementById('efUpi').value.trim(),
+    qrImage: efQrData,
+    status: document.getElementById('efStatus').value,
+    published: document.getElementById('efPublished').checked,
+    createdAt: id ? (events.find(e=>e.id===id)||{}).createdAt || Date.now() : Date.now()
+  };
+  if(id){
+    const idx = events.findIndex(e=>e.id===id);
+    events[idx] = data;
+  } else {
+    events.push(data);
+  }
+  safeSet('events', events);
+  closeModal('modalEventForm');
+  toast('Event saved successfully.', 'success');
+  refreshAllDashboards();
+}
+function renderAdminEvents(){
+  const events = safeGet('events', []);
+  const grid = document.getElementById('adminEventsGrid');
+  if(events.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No Events</h3><p>Create your first tournament to get started.</p></div>`;
+    return;
+  }
+  grid.innerHTML = events.map(ev=>{
+    const used = computeSlotsUsed(ev.id);
+    return `<div class="admin-item-card">
+      <div class="aic-top">
+        <div><h4>${escapeHtml(ev.name)}</h4><div class="aic-sub">${escapeHtml(ev.subtitle||'')}</div></div>
+        <span class="status-badge status-${ev.status}" style="position:static;">${ev.status}</span>
+      </div>
+      <div class="aic-row"><span>Date</span><span>${formatDate(ev.date)} ${ev.time}</span></div>
+      <div class="aic-row"><span>Slots</span><span>${used}/${ev.maxSlots}</span></div>
+      <div class="aic-row"><span>Entry Fee</span><span>₹${ev.entryFee}</span></div>
+      <div class="aic-row"><span>Prize Pool</span><span>₹${(ev.prizePool||0).toLocaleString()}</span></div>
+      <div class="aic-row"><span>Published</span><span>${ev.published ? '✅ Live' : '❌ Hidden'}</span></div>
+      <div class="aic-actions">
+        <button class="btn btn-sm btn-outline" onclick='openEventForm(${JSON.stringify(ev).replace(/'/g,"&apos;")})'>Edit</button>
+        <button class="btn btn-sm btn-outline" onclick="duplicateEvent('${ev.id}')">Duplicate</button>
+        <button class="btn btn-sm ${ev.published?'btn-outline':'btn-success'}" onclick="togglePublish('${ev.id}')">${ev.published?'Unpublish':'Publish'}</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteEvent('${ev.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function duplicateEvent(id){
+  const events = safeGet('events', []);
+  const orig = events.find(e=>e.id===id);
+  if(!orig) return;
+  const copy = {...orig, id: uid('ev'), name: orig.name + ' (Copy)', published:false, createdAt: Date.now()};
+  events.push(copy);
+  safeSet('events', events);
+  toast('Event duplicated.', 'success');
+  refreshAllDashboards();
+}
+function togglePublish(id){
+  const events = safeGet('events', []);
+  const idx = events.findIndex(e=>e.id===id);
+  if(idx<0) return;
+  events[idx].published = !events[idx].published;
+  safeSet('events', events);
+  toast(events[idx].published ? 'Event published — now live on homepage!' : 'Event unpublished.', 'success');
+  refreshAllDashboards();
+}
+function deleteEvent(id){
+  if(!confirm('Delete this event? This will also remove related teams and players. This cannot be undone.')) return;
+  let events = safeGet('events', []).filter(e=>e.id!==id);
+  let teams = safeGet('teams', []).filter(t=>t.eventId!==id);
+  let players = safeGet('players', []).filter(p=>p.eventId!==id);
+  let payments = safeGet('payments', []).filter(p=>p.eventId!==id);
+  const results = safeGet('results', {});
+  delete results[id];
+  const winners = safeGet('winners', {});
+  delete winners[id];
+  safeSet('events', events); safeSet('teams', teams); safeSet('players', players);
+  safeSet('payments', payments); safeSet('results', results); safeSet('winners', winners);
+  toast('Event deleted.', 'success');
+  refreshAllDashboards();
+}
+
+/* =========================================================
+   ADMIN: TEAMS MANAGEMENT
+========================================================= */
+let tfLogoData='';
+function populateEventDropdowns(){
+  const events = safeGet('events', []);
+  const opts = events.map(e=>`<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('');
+  ['tfEvent','resultsEventSelect','winnerEventSelect'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = opts || `<option value="">No events</option>`;
+  });
+  const filterEl = document.getElementById('teamEventFilter');
+  if(filterEl) filterEl.innerHTML = `<option value="ALL">All Events</option>` + opts;
+  const playerFilterEl = document.getElementById('playerEventFilter');
+  if(playerFilterEl) playerFilterEl.innerHTML = `<option value="ALL">All Events</option>` + opts;
+}
+function openTeamForm(teamData){
+  populateEventDropdowns();
+  document.getElementById('teamFormTitle').textContent = teamData ? 'Edit Team' : 'Create Team';
+  document.getElementById('tfId').value = teamData ? teamData.id : '';
+  document.getElementById('tfName').value = teamData ? teamData.name : '';
+  document.getElementById('tfMaxMembers').value = teamData ? teamData.maxMembers : 4;
+  if(teamData) document.getElementById('tfEvent').value = teamData.eventId;
+  tfLogoData = teamData ? (teamData.logo||'') : '';
+  setPreview('tfLogoPreview', tfLogoData);
+  openModal('modalTeamForm');
+}
+function saveTeamForm(){
+  const name = document.getElementById('tfName').value.trim();
+  const eventId = document.getElementById('tfEvent').value;
+  const maxMembers = document.getElementById('tfMaxMembers').value;
+  if(!name || !eventId || !maxMembers){ toast('Please fill all required fields.', 'error'); return; }
+  const id = document.getElementById('tfId').value;
+  const teams = safeGet('teams', []);
+  const data = { id: id || uid('tm'), name, eventId, maxMembers: Number(maxMembers), logo: tfLogoData };
+  if(id){
+    const idx = teams.findIndex(t=>t.id===id);
+    teams[idx] = data;
+  } else {
+    teams.push(data);
+  }
+  safeSet('teams', teams);
+  closeModal('modalTeamForm');
+  toast('Team saved successfully.', 'success');
+  refreshAllDashboards();
+}
+function renderAdminTeamsPage(){
+  populateEventDropdowns();
+  renderAdminTeams();
+}
+function renderAdminTeams(){
+  const filter = document.getElementById('teamEventFilter') ? document.getElementById('teamEventFilter').value : 'ALL';
+  let teams = safeGet('teams', []);
+  if(filter && filter!=='ALL') teams = teams.filter(t=>t.eventId===filter);
+  const events = safeGet('events', []);
+  const players = safeGet('players', []);
+  const grid = document.getElementById('adminTeamsGrid');
+  if(teams.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No Teams</h3><p>Create a team for one of your events.</p></div>`;
+    return;
+  }
+  grid.innerHTML = teams.map(t=>{
+    const ev = events.find(e=>e.id===t.eventId);
+    const members = players.filter(p=>p.teamId===t.id && p.paymentStatus==='APPROVED');
+    return `<div class="admin-item-card">
+      <div class="aic-top">
+        <div><h4>${escapeHtml(t.name)}</h4><div class="aic-sub">${ev?escapeHtml(ev.name):'Unknown Event'}</div></div>
+      </div>
+      <div class="aic-row"><span>Members</span><span>${members.length}/${t.maxMembers}</span></div>
+      <div class="aic-actions">
+        <button class="btn btn-sm btn-outline" onclick="viewAdminTeamMembers('${t.id}')">View Roster</button>
+        <button class="btn btn-sm btn-outline" onclick='openTeamForm(${JSON.stringify(t).replace(/'/g,"&apos;")})'>Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteTeam('${t.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function deleteTeam(id){
+  if(!confirm('Delete this team? Approved members will remain but lose their team assignment.')) return;
+  let teams = safeGet('teams', []).filter(t=>t.id!==id);
+  let players = safeGet('players', []).map(p=>p.teamId===id ? {...p, teamId:null} : p);
+  safeSet('teams', teams); safeSet('players', players);
+  toast('Team deleted.', 'success');
+  refreshAllDashboards();
+}
+function viewAdminTeamMembers(teamId){
+  const team = safeGet('teams', []).find(t=>t.id===teamId);
+  if(!team) return;
+  document.getElementById('adminTeamMembersTitle').textContent = team.name + ' — Roster';
+  const members = safeGet('players', []).filter(p=>p.teamId===teamId && p.paymentStatus==='APPROVED');
+  const results = safeGet('results', {})[team.eventId] || {};
+  const list = document.getElementById('adminTeamMembersList');
+  if(members.length===0){
+    list.innerHTML = `<div class="empty-state">No approved members yet.</div>`;
+  } else {
+    list.innerHTML = members.map(m=>{
+      const r = results[m.id] || {};
+      return `<div class="member-row">
+        <img class="member-photo" src="${m.photo}">
+        <div class="member-info"><b>${escapeHtml(m.name)}</b><span>ID: ${m.playerId} · UID: ${escapeHtml(m.uid)}</span></div>
+        <div class="member-stats">
+          <div><span>${r.kills!==undefined?r.kills:'-'}</span><small>Kills</small></div>
+          <div><span>${r.score!==undefined?r.score:'-'}</span><small>Score</small></div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="removeTeamMember('${m.id}','${teamId}')" style="margin-left:8px;">Remove</button>
+      </div>`;
+    }).join('');
+  }
+  openModal('modalAdminTeamMembers');
+}
+function removeTeamMember(playerRowId, teamId){
+  if(!confirm('Remove this member from the team?')) return;
+  const players = safeGet('players', []);
+  const idx = players.findIndex(p=>p.id===playerRowId);
+  if(idx>=0){ players[idx].teamId = null; players[idx].paymentStatus='REJECTED'; safeSet('players', players); }
+  toast('Member removed from team.', 'success');
+  viewAdminTeamMembers(teamId);
+  refreshAllDashboards();
+}
+
+/* =========================================================
+   ADMIN: PENDING PAYMENTS
+========================================================= */
+function renderAdminPendingPayments(){
+  const payments = safeGet('payments', []).filter(p=>p.status==='PENDING').sort((a,b)=>b.createdAt-a.createdAt);
+  const list = document.getElementById('adminPendingList');
+  if(payments.length===0){
+    list.innerHTML = `<div class="empty-state"><h3>All Caught Up!</h3><p>No pending payments to review.</p></div>`;
+    return;
+  }
+  list.innerHTML = payments.map(p=>{
+    const date = new Date(p.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+    return `<div class="pending-row">
+      <img src="${p.photo}" alt="${escapeHtml(p.playerName)}">
+      <div class="pending-info">
+        <b>${escapeHtml(p.playerName)}</b>
+        <span class="sub">ID: ${p.playerId} · UID: ${escapeHtml(p.uid)}</span>
+        <span class="sub">${escapeHtml(p.eventName)} → ${escapeHtml(p.teamName)}</span>
+        <span class="sub">₹${p.amount} · ${date}</span>
+      </div>
+      <div class="pending-actions">
+        <button class="btn btn-sm btn-success" onclick="approvePayment('${p.id}')">Approve</button>
+        <button class="btn btn-sm btn-danger" onclick="rejectPayment('${p.id}')">Reject</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function approvePayment(paymentId){
+  const payments = safeGet('payments', []);
+  const pIdx = payments.findIndex(p=>p.id===paymentId);
+  if(pIdx<0) return;
+  payments[pIdx].status = 'APPROVED';
+  safeSet('payments', payments);
+
+  const players = safeGet('players', []);
+  const plIdx = players.findIndex(pl=>pl.id===payments[pIdx].playerRowId);
+  if(plIdx>=0){
+    players[plIdx].paymentStatus = 'APPROVED';
+    safeSet('players', players);
+  }
+  toast('Payment approved — player added to team!', 'success');
+  refreshAllDashboards();
+  renderAdminPendingPayments();
+}
+function rejectPayment(paymentId){
+  if(!confirm('Reject this payment? The player will not be added to the team.')) return;
+  const payments = safeGet('payments', []);
+  const pIdx = payments.findIndex(p=>p.id===paymentId);
+  if(pIdx<0) return;
+  payments[pIdx].status = 'REJECTED';
+  safeSet('payments', payments);
+
+  const players = safeGet('players', []);
+  const plIdx = players.findIndex(pl=>pl.id===payments[pIdx].playerRowId);
+  if(plIdx>=0){
+    players[plIdx].paymentStatus = 'REJECTED';
+    safeSet('players', players);
+  }
+  toast('Payment rejected.', 'success');
+  refreshAllDashboards();
+  renderAdminPendingPayments();
+}
+
+/* =========================================================
+   ADMIN: PLAYERS MANAGEMENT
+========================================================= */
+function renderAdminPlayersPage(){
+  populateEventDropdowns();
+  renderAdminPlayers();
+}
+function renderAdminPlayers(){
+  const search = (document.getElementById('playerSearch').value||'').toLowerCase();
+  const eventFilter = document.getElementById('playerEventFilter').value;
+  const statusFilter = document.getElementById('playerStatusFilter').value;
+  let players = safeGet('players', []);
+  const events = safeGet('events', []);
+  const teams = safeGet('teams', []);
+
+  if(eventFilter !== 'ALL') players = players.filter(p=>p.eventId===eventFilter);
+  if(statusFilter !== 'ALL') players = players.filter(p=>p.paymentStatus===statusFilter);
+  if(search) players = players.filter(p=>
+    p.name.toLowerCase().includes(search) || p.uid.toLowerCase().includes(search) || p.playerId.toLowerCase().includes(search)
+  );
+  players.sort((a,b)=>b.joinedAt-a.joinedAt);
+
+  const body = document.getElementById('adminPlayersBody');
+  if(players.length===0){
+    body.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px;">No players found.</td></tr>`;
+    return;
+  }
+  body.innerHTML = players.map(p=>{
+    const ev = events.find(e=>e.id===p.eventId);
+    const team = teams.find(t=>t.id===p.teamId);
+    const statusColor = p.paymentStatus==='APPROVED'?'#2bd97c':p.paymentStatus==='REJECTED'?'#ff3b3b':'#ffb022';
+    return `<tr>
+      <td><img src="${p.photo}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;"></td>
+      <td>${p.playerId}</td>
+      <td>${escapeHtml(p.name)}</td>
+      <td>${escapeHtml(p.uid)}</td>
+      <td>${team?escapeHtml(team.name):'-'}</td>
+      <td>${ev?escapeHtml(ev.name):'-'}</td>
+      <td><span class="badge-inline" style="background:${statusColor}22;color:${statusColor};">${p.paymentStatus}</span></td>
+      <td>${new Date(p.joinedAt).toLocaleDateString('en-IN')}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* =========================================================
+   ADMIN: RESULTS MANAGEMENT
+========================================================= */
+function renderResultsAdminPage(){
+  populateEventDropdowns();
+  renderResultsAdmin();
+}
+function renderResultsAdmin(){
+  const eventId = document.getElementById('resultsEventSelect').value;
+  const players = safeGet('players', []).filter(p=>p.eventId===eventId && p.paymentStatus==='APPROVED');
+  const teams = safeGet('teams', []);
+  const results = safeGet('results', {})[eventId] || {};
+  const body = document.getElementById('resultsAdminBody');
+  if(!eventId || players.length===0){
+    body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:30px;">No approved players for this event.</td></tr>`;
+    return;
+  }
+  body.innerHTML = players.map(p=>{
+    const team = teams.find(t=>t.id===p.teamId);
+    const r = results[p.id] || {kills:0,score:0};
+    return `<tr>
+      <td><div class="player-cell"><img src="${p.photo}">${escapeHtml(p.name)}</div></td>
+      <td>${p.playerId}</td>
+      <td>${team?escapeHtml(team.name):'-'}</td>
+      <td><input type="number" class="results-input" min="0" value="${r.kills}" data-player="${p.id}" data-field="kills"></td>
+      <td><input type="number" class="results-input" min="0" value="${r.score}" data-player="${p.id}" data-field="score"></td>
+    </tr>`;
+  }).join('');
+}
+function saveResults(){
+  const eventId = document.getElementById('resultsEventSelect').value;
+  if(!eventId){ toast('Select an event first.', 'error'); return; }
+  const results = safeGet('results', {});
+  if(!results[eventId]) results[eventId] = {};
+  document.querySelectorAll('#resultsAdminBody .results-input').forEach(inp=>{
+    const playerId = inp.dataset.player;
+    const field = inp.dataset.field;
+    if(!results[eventId][playerId]) results[eventId][playerId] = {kills:0,score:0};
+    results[eventId][playerId][field] = Number(inp.value)||0;
+  });
+  safeSet('results', results);
+  toast('Results saved successfully.', 'success');
+  refreshAllDashboards();
+}
+function resetResults(){
+  const eventId = document.getElementById('resultsEventSelect').value;
+  if(!eventId){ toast('Select an event first.', 'error'); return; }
+  if(!confirm('Reset all results for this event to zero?')) return;
+  const results = safeGet('results', {});
+  results[eventId] = {};
+  safeSet('results', results);
+  toast('Results reset.', 'success');
+  renderResultsAdmin();
+}
+
+/* =========================================================
+   ADMIN: WINNER ANNOUNCEMENT
+========================================================= */
+function renderWinnerPage(){
+  populateEventDropdowns();
+  loadWinnerTeams();
+  renderCurrentWinnerPanel();
+}
+function loadWinnerTeams(){
+  const eventId = document.getElementById('winnerEventSelect').value;
+  const teams = safeGet('teams', []).filter(t=>t.eventId===eventId);
+  document.getElementById('winnerTeamSelect').innerHTML = teams.length
+    ? teams.map(t=>`<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('')
+    : `<option value="">No teams for this event</option>`;
+  renderCurrentWinnerPanel();
+}
+function announceWinner(){
+  const eventId = document.getElementById('winnerEventSelect').value;
+  const teamId = document.getElementById('winnerTeamSelect').value;
+  const prize = document.getElementById('winnerPrizeInput').value.trim();
+  if(!eventId || !teamId){ toast('Select an event and team.', 'error'); return; }
+  const team = safeGet('teams', []).find(t=>t.id===teamId);
+  const members = safeGet('players', []).filter(p=>p.teamId===teamId && p.paymentStatus==='APPROVED');
+  const results = safeGet('results', {})[eventId] || {};
+  let totalKills = 0, totalScore = 0;
+  members.forEach(m=>{
+    const r = results[m.id] || {kills:0,score:0};
+    totalKills += Number(r.kills)||0;
+    totalScore += Number(r.score)||0;
+  });
+  const winners = safeGet('winners', {});
+  winners[eventId] = {
+    eventId, teamId, teamName: team.name, teamLogo: team.logo||'',
+    members: members.map(m=>({name:m.name, uid:m.uid, photo:m.photo, playerId:m.playerId})),
+    totalKills, totalScore, prize: prize || 'To be announced',
+    announcedAt: Date.now()
+  };
+  safeSet('winners', winners);
+  toast('🏆 Winner announced successfully!', 'success');
+  renderCurrentWinnerPanel();
+  renderWinnerPopup(winners[eventId]);
+}
+function renderCurrentWinnerPanel(){
+  const eventId = document.getElementById('winnerEventSelect').value;
+  const winners = safeGet('winners', {});
+  const w = winners[eventId];
+  const panel = document.getElementById('currentWinnerPanel');
+  if(!w){
+    panel.innerHTML = `<h3>Current Winner</h3><p style="color:var(--muted);font-size:13px;">No winner announced for this event yet.</p>`;
+    return;
+  }
+  panel.innerHTML = `<h3>Current Winner</h3>
+    <div style="text-align:center;padding:10px 0;">
+      <div class="team-logo-circle" style="margin:0 auto 10px;">${w.teamLogo?`<img src="${w.teamLogo}">`:w.teamName.charAt(0)}</div>
+      <h4>${escapeHtml(w.teamName)}</h4>
+      <p style="color:var(--muted);font-size:12px;margin-top:6px;">Kills: ${w.totalKills} · Score: ${w.totalScore} · Prize: ${escapeHtml(w.prize)}</p>
+    </div>`;
+}
+
+/* =========================================================
+   ADMIN: CONTACTS
+========================================================= */
+function renderContactsForm(){
+  const c = safeGet('contacts', {});
+  document.getElementById('cfgOwnerName').value = c.ownerName || '';
+  document.getElementById('cfgSupportMsg').value = c.supportMsg || '';
+  document.getElementById('cfgWhatsapp').value = c.whatsapp || '';
+  document.getElementById('cfgInstagram').value = c.instagram || '';
+  document.getElementById('cfgTelegram').value = c.telegram || '';
+}
+function saveContacts(){
+  const c = {
+    ownerName: document.getElementById('cfgOwnerName').value.trim(),
+    supportMsg: document.getElementById('cfgSupportMsg').value.trim(),
+    whatsapp: document.getElementById('cfgWhatsapp').value.trim(),
+    instagram: document.getElementById('cfgInstagram').value.trim(),
+    telegram: document.getElementById('cfgTelegram').value.trim()
+  };
+  safeSet('contacts', c);
+  toast('Contact settings saved.', 'success');
+}
+
+/* =========================================================
+   ADMIN: SETTINGS
+========================================================= */
+let settingsLogoData = '';
+function renderSettingsForm(){
+  const s = safeGet('settings', {});
+  document.getElementById('cfgSiteName').value = s.siteName || '';
+  document.getElementById('cfgFooterText').value = s.footerText || '';
+  document.getElementById('cfgRegEnabled').value = String(s.regEnabled !== false);
+  document.getElementById('cfgMaintenance').value = String(!!s.maintenance);
+  settingsLogoData = s.logo || '';
+  setPreview('siteLogoPreview', settingsLogoData);
+}
+function handleSettingsLogoUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    settingsLogoData = ev.target.result;
+    setPreview('siteLogoPreview', settingsLogoData);
+  };
+  reader.readAsDataURL(file);
+}
+function saveSettings(){
+  const s = {
+    siteName: document.getElementById('cfgSiteName').value.trim() || 'APEX ARENA',
+    logo: settingsLogoData,
+    footerText: document.getElementById('cfgFooterText').value.trim(),
+    regEnabled: document.getElementById('cfgRegEnabled').value === 'true',
+    maintenance: document.getElementById('cfgMaintenance').value === 'true'
+  };
+  safeSet('settings', s);
+  toast('Settings saved.', 'success');
+  applySettingsToUI();
+}
+
+function updateRealtimeStatusUI(){
+  const dot = document.getElementById('realtimeDot');
+  const text = document.getElementById('realtimeStatusText');
+  if(!dot || !text) return;
+  if(realtimeEnabled){
+    dot.style.background = realtimeReady ? '#22c55e' : '#f59e0b';
+    text.textContent = realtimeReady ? 'Live sync' : 'Connecting…';
+  }else{
+    dot.style.background = '#777';
+    text.textContent = 'Local mode';
+  }
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+function init(){
+  applySettingsToUI();
+  renderHome();
+  renderGeneralContact();
+  populateEventDropdowns();
+
+  const session = safeGet('adminSession', {loggedIn:false});
+  if(session.loggedIn){
+    openAdminDashboard();
+  }
+
+  const s = safeGet('settings', {});
+  if(s.maintenance){
+    // Maintenance mode only blocks public browsing, not admin
+    if(!session.loggedIn){
+      document.getElementById('publicSite').innerHTML = `
+        <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;">
+          <div style="font-size:50px;margin-bottom:20px;">🛠️</div>
+          <h1 style="margin-bottom:10px;">UNDER MAINTENANCE</h1>
+          <p style="color:var(--muted);max-width:400px;">We're currently updating the platform. Please check back shortly.</p>
+          <a href="#" class="owner-access-link" style="margin-top:30px;" onclick="location.reload();openAdminLoginDeferred();return false;">🔒 Owner Access</a>
+        </div>`;
+    }
+  }
+}
+function openAdminLoginDeferred(){ setTimeout(openAdminLogin, 200); }
+
+init();
+startRealtimeSync().then(()=>{ updateRealtimeStatusUI(); });
+setInterval(updateRealtimeStatusUI, 1000);
+</script>
+</body>
+</html>
