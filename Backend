@@ -1,0 +1,324 @@
+const express = require('express');
+const path = require('path');
+const { Pool, Client } = require('pg');
+
+const app = express();
+const PORT = process.env.PORT || 10000;
+const DATABASE_URL = process.env.DATABASE_URL;
+
+if (!DATABASE_URL) {
+  console.error('DATABASE_URL is required. Set it in Render Environment Variables.');
+  process.exit(1);
+}
+
+const pool = new Pool({
+  connectionString: DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production'
+    ? { rejectUnauthorized: false }
+    : undefined,
+  max: 10,
+  idleTimeoutMillis: 30000,
+});
+
+const allowedKeys = new Set([
+  'events',
+  'teams',
+  'players',
+  'payments',
+  'results',
+  'contacts',
+  'settings',
+  'winners'
+]);
+
+const clients = new Set();
+
+app.use(express.json({ limit: '20mb' }));
+
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    extensions: ['html']
+  })
+);
+
+function validKey(key) {
+  return allowedKeys.has(key);
+}
+
+function broadcast(key, value) {
+  const message =
+    `data: ${JSON.stringify({
+      key,
+      value,
+      updatedAt: new Date().toISOString()
+    })}\n\n`;
+
+  for (const res of clients) {
+    try {
+      res.write(message);
+    } catch (_) {
+      clients.delete(res);
+    }
+  }
+}
+
+/* =========================
+   HEALTH CHECK
+========================= */
+
+app.get('/health', async (_req, res) => {
+  try {
+    await pool.query('SELECT 1');
+
+    res.json({
+      ok: true,
+      database: true,
+      realtimeClients: clients.size
+    });
+  } catch (err) {
+    res.status(503).json({
+      ok: false,
+      database: false,
+      error: 'Database unavailable'
+    });
+  }
+});
+
+/* =========================
+   LOAD COMPLETE APP STATE
+========================= */
+
+app.get('/api/state', async (_req, res) => {
+  try {
+    const { rows } = await pool.query(
+      'SELECT key, value FROM app_state ORDER BY key'
+    );
+
+    const state = {};
+
+    for (const row of rows) {
+      state[row.key] = row.value;
+    }
+
+    res.set('Cache-Control', 'no-store');
+
+    res.json({
+      state
+    });
+  } catch (err) {
+    console.error('GET /api/state', err);
+
+    res.status(500).json({
+      error: 'Could not load application state'
+    });
+  }
+});
+
+/* =========================
+   SAVE / UPDATE STATE
+========================= */
+
+app.put('/api/state/:key', async (req, res) => {
+  const key = req.params.key;
+
+  if (!validKey(key)) {
+    return res.status(400).json({
+      error: 'Invalid state key'
+    });
+  }
+
+  if (
+    !Object.prototype.hasOwnProperty.call(
+      req.body || {},
+      'value'
+    )
+  ) {
+    return res.status(400).json({
+      error: 'Missing value'
+    });
+  }
+
+  try {
+    const value = req.body.value;
+
+    await pool.query(
+      `INSERT INTO app_state (key, value, updated_at)
+       VALUES ($1, $2::jsonb, NOW())
+       ON CONFLICT (key)
+       DO UPDATE SET
+         value = EXCLUDED.value,
+         updated_at = NOW()`,
+      [
+        key,
+        JSON.stringify(value)
+      ]
+    );
+
+    /*
+      Immediately notify clients connected
+      to this Render instance.
+    */
+
+    broadcast(key, value);
+
+    res.json({
+      ok: true,
+      key,
+      value
+    });
+
+  } catch (err) {
+    console.error(
+      'PUT /api/state/' + key,
+      err
+    );
+
+    res.status(500).json({
+      error: 'Could not save application state'
+    });
+  }
+});
+
+/* =========================
+   REALTIME SSE CONNECTION
+========================= */
+
+app.get('/api/events', (req, res) => {
+  res.status(200);
+
+  res.set({
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    'Connection': 'keep-alive',
+    'X-Accel-Buffering': 'no'
+  });
+
+  if (res.flushHeaders) {
+    res.flushHeaders();
+  }
+
+  res.write(
+    `retry: 3000\n\n`
+  );
+
+  res.write(
+    `data: ${JSON.stringify({
+      type: 'connected'
+    })}\n\n`
+  );
+
+  clients.add(res);
+
+  req.on('close', () => {
+    clients.delete(res);
+  });
+});
+
+/* =========================
+   SSE KEEP-ALIVE
+========================= */
+
+setInterval(() => {
+  for (const res of clients) {
+    try {
+      res.write(': ping\n\n');
+    } catch (_) {
+      clients.delete(res);
+    }
+  }
+}, 20000);
+
+/* =========================
+   POSTGRES REALTIME LISTENER
+========================= */
+
+async function startPgNotifyListener() {
+  const listener = new Client({
+    connectionString: DATABASE_URL,
+    ssl: process.env.NODE_ENV === 'production'
+      ? { rejectUnauthorized: false }
+      : undefined
+  });
+
+  await listener.connect();
+
+  await listener.query(
+    'LISTEN apex_arena_state'
+  );
+
+  listener.on(
+    'notification',
+    (msg) => {
+      try {
+        const payload =
+          JSON.parse(msg.payload);
+
+        if (
+          payload &&
+          validKey(payload.key)
+        ) {
+          broadcast(
+            payload.key,
+            payload.value
+          );
+        }
+
+      } catch (err) {
+        console.error(
+          'Invalid NOTIFY payload',
+          err
+        );
+      }
+    }
+  );
+
+  listener.on(
+    'error',
+    (err) => {
+      console.error(
+        'Postgres LISTEN connection error',
+        err
+      );
+
+      setTimeout(
+        () =>
+          startPgNotifyListener()
+            .catch(e =>
+              console.error(
+                'LISTEN reconnect failed',
+                e
+              )
+            ),
+        3000
+      );
+    }
+  );
+}
+
+/* =========================
+   START SERVER
+========================= */
+
+async function start() {
+  await pool.query('SELECT 1');
+
+  await startPgNotifyListener();
+
+  app.listen(
+    PORT,
+    () => {
+      console.log(
+        `Apex Arena Render backend listening on ${PORT}`
+      );
+    }
+  );
+}
+
+start().catch(err => {
+  console.error(
+    'Startup failed:',
+    err
+  );
+
+  process.exit(1);
+});
